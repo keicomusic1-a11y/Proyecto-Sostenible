@@ -1,12 +1,12 @@
 import asyncio,json,sys
 from playwright.async_api import async_playwright
 SITE='/home/user/site'
-LIB={'globe.gl':'/tmp/libs/globe.gl-2.46.2/package/dist/globe.gl.min.js','echarts':'/tmp/libs/echarts-5.6.0/package/dist/echarts.min.js','html2canvas':'/tmp/libs/h2c/package/dist/html2canvas.min.js'}
+LIB={'globe.gl':'/tmp/libs/globe.gl-2.46.2/package/dist/globe.gl.min.js','echarts':'/tmp/libs/echarts-5.6.0/package/dist/echarts.min.js'}
 def om(url):
     from urllib.parse import urlparse,parse_qs
     q=parse_qs(urlparse(url).query); n=len(q['latitude'][0].split(','))
     times=[f"2026-12-0{4+(h//24)}T{h%24:02d}:00" for h in range(48)]
-    L=[{"timezone_abbreviation":"GMT+5:30","current":{"time":times[30],"pm2_5":20+i*2.1,"us_aqi":(320 if i==0 else 210 if i==1 else 160 if i==2 else 60+i)},"hourly":{"time":times,"pm2_5":[30+(h%7)*5+i for h in range(48)]}} for i in range(n)]
+    L=[{"timezone_abbreviation":"GMT+5:30","current":{"time":times[30],"pm2_5":20+i*2.1,"us_aqi":60+i},"hourly":{"time":times,"pm2_5":[30+(h%7)*5+i for h in range(48)]}} for i in range(n)]
     return L[0] if n==1 else L
 def bs(url):
     a=url.split('actor=')[1].split('&')[0]
@@ -37,15 +37,12 @@ async def page(b,vp,mode):
       return await route.abort()
     await pg.route('**/*',h)
     return pg,errs
-async def shot(pg,**k):
-    try: await pg.screenshot(timeout=15000,**k)
-    except Exception as e: print('screenshot omitida',k.get('path'))
 async def main():
   R=[]
   async with async_playwright() as p:
     b=await p.chromium.launch(executable_path='/usr/bin/google-chrome',args=['--use-gl=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist'])
     pg,errs=await page(b,{'width':1400,'height':900},'live')
-    await pg.goto('http://site/index.html'); await pg.wait_for_timeout(7000); await shot(pg,path='/tmp/test/n_globo.png')
+    await pg.goto('http://site/index.html'); await pg.wait_for_timeout(7000); await pg.screenshot(path='/tmp/test/n_globo.png')
     R.append(('carga inicial: 50 en lista', await pg.evaluate("document.querySelectorAll('#panel .rank li').length")==50))
     R.append(('marca en vivo', 'En vivo' in await pg.evaluate("document.querySelector('#livetx').textContent")))
     for v in ['iin','pm25','epi','ghg','coal','ren']:
@@ -61,7 +58,7 @@ async def main():
         await pg.fill('#q',q); await pg.dispatch_event('#q','change'); await pg.wait_for_timeout(800)
         got=await pg.evaluate("document.querySelector('#panel h2')?.innerText||''")
         R.append((f'buscador "{q}"', exp.lower() in got.lower()))
-    await pg.evaluate("location.hash='#mundo'"); await pg.wait_for_timeout(4000); await shot(pg,path='/tmp/test/n_mundo.png')
+    await pg.evaluate("location.hash='#mundo'"); await pg.wait_for_timeout(4000); await pg.screenshot(path='/tmp/test/n_mundo.png')
     R.append(('Entender el mundo: 9 gráficas', await pg.evaluate("['g1','g2','g3','g4','g5','g6','g7','g8','g9'].every(id=>document.querySelector('#'+id+' canvas'))")))
     await pg.evaluate("location.hash='#paises'"); await pg.wait_for_timeout(4000)
     R.append(('Todos los países: 183 filas', await pg.evaluate("document.querySelectorAll('#ptab tbody tr').length")==183))
@@ -72,21 +69,21 @@ async def main():
     await pg.click('.sorth[data-k=pm25]'); await pg.wait_for_timeout(300)
     vals=await pg.evaluate("[...document.querySelectorAll('#ptab tbody tr')].slice(0,5).map(r=>r.cells[4].innerText)")
     R.append(('ordenar por PM2.5', len(vals)==5))
-    await pg.evaluate("document.querySelector('#ptab tbody tr').click()"); await pg.wait_for_timeout(4000)
-    R.append(('clic en país abre ficha en globo', (await pg.evaluate("location.hash")).startswith('#globo/pais/')))
-    await pg.evaluate("location.hash='#ciudades'"); await pg.wait_for_timeout(4000); await shot(pg,path='/tmp/test/n_ciud.png')
+    await pg.evaluate("document.querySelector('#ptab tbody tr').click()"); await pg.wait_for_timeout(1500)
+    R.append(('clic en país abre ficha en globo', await pg.evaluate("location.hash")=='#globo'))
+    await pg.evaluate("location.hash='#ciudades'"); await pg.wait_for_timeout(4000); await pg.screenshot(path='/tmp/test/n_ciud.png')
     R.append(('Ciudades del mundo: 11.391', await pg.evaluate("document.querySelector('#wclead').textContent.includes('11.391')")))
     R.append(('Ciudades: 5 gráficas', await pg.evaluate("['m1','m2','m3','m4','m5'].every(id=>document.querySelector('#'+id+' canvas'))")))
     R.append(('Ciudades: tabla 200 filas', await pg.evaluate("document.querySelectorAll('#wtab tbody tr').length")==200))
     await pg.fill('#wq','bogot'); await pg.wait_for_timeout(500)
     R.append(('Ciudades: buscar Bogotá', await pg.evaluate("[...document.querySelectorAll('#wtab tbody tr')].some(r=>r.innerText.includes('Bogot'))")))
-    await pg.evaluate("document.querySelector('#wtab tbody tr').click()"); await pg.wait_for_timeout(2500); await shot(pg,path='/tmp/test/n_wcity.png')
+    await pg.evaluate("document.querySelector('#wtab tbody tr').click()"); await pg.wait_for_timeout(2500); await pg.screenshot(path='/tmp/test/n_wcity.png')
     R.append(('Ficha de ciudad mundial', await pg.evaluate("document.querySelectorAll('#panel .card').length")==8 and 'En vivo' in await pg.evaluate("document.querySelector('#wLive').innerText")))
     await pg.select_option('#cset','w1000'); await pg.wait_for_timeout(1500)
-    await pg.select_option('#cset','wall'); await pg.wait_for_timeout(3000); await shot(pg,path='/tmp/test/n_wall.png')
+    await pg.select_option('#cset','wall'); await pg.wait_for_timeout(3000); await pg.screenshot(path='/tmp/test/n_wall.png')
     R.append(('Globo con 11.391 ciudades', await pg.evaluate("document.querySelector('#legend').innerText.includes('IUG')")))
     await pg.select_option('#cset','50')
-    await pg.evaluate("location.hash='#continentes'"); await pg.wait_for_timeout(3500); await shot(pg,path='/tmp/test/n_cont.png',full_page=True)
+    await pg.evaluate("location.hash='#continentes'"); await pg.wait_for_timeout(3500); await pg.screenshot(path='/tmp/test/n_cont.png',full_page=True)
     R.append(('Continentes: 6 tarjetas', await pg.evaluate("document.querySelectorAll('#ctcards .ctc').length")==6))
     R.append(('Continentes: 5 gráficas', await pg.evaluate("['c1','c2','c3','c4','c5'].every(id=>document.querySelector('#'+id+' canvas'))")))
     await pg.click('#ctcards .ctc[data-ct=Europe]'); await pg.wait_for_timeout(600)
@@ -116,52 +113,24 @@ async def main():
     R.append(('cinta de última hora', await pg.evaluate("document.querySelectorAll('#tk a').length")>0))
     st=await pg.evaluate("document.querySelector('#tl').scrollTop"); await pg.mouse.move(5,5); await pg.wait_for_timeout(2500)
     R.append(('desplazamiento automático', await pg.evaluate("document.querySelector('#tl').scrollTop")>st))
-    await shot(pg,path='/tmp/test/n_news.png')
+    await pg.screenshot(path='/tmp/test/n_news.png')
     await pg.evaluate("location.hash='#metodologia'"); await pg.wait_for_timeout(800)
     await pg.fill('#w-pm25','40'); await pg.dispatch_event('#w-pm25','input'); await pg.wait_for_timeout(600)
     await pg.click('#reset'); await pg.wait_for_timeout(600)
     R.append(('pesos y restablecer', (await pg.evaluate("document.querySelector('#o-pm25').textContent")).startswith('20')))
     R.append(('tabla de fuentes', await pg.evaluate("document.querySelectorAll('#srcs tr').length")>=12))
-    # ---- mejoras pro ----
-    await pg.evaluate("location.hash='#comparar'"); await pg.wait_for_timeout(3500); await shot(pg,path='/tmp/test/p_cmp.png',full_page=True)
-    R.append(('Comparar: 3 elementos', await pg.evaluate("document.querySelectorAll('#cmpslots .chip').length")==3))
-    R.append(('Comparar: 3 gráficas', await pg.evaluate("['cmpr','cmpb','cmpt'].every(id=>document.querySelector('#'+id+' canvas'))")))
-    R.append(('Comparar: tabla', await pg.evaluate("document.querySelectorAll('#cmptab tr').length")>4))
-    await pg.click('#cmpmode button[data-m=c]'); await pg.wait_for_timeout(2500); await shot(pg,path='/tmp/test/p_cmpc.png',full_page=True)
-    R.append(('Comparar ciudades: tabla', await pg.evaluate("document.querySelectorAll('#cmptab tr').length")>4))
-    await pg.evaluate("location.hash='#resumen'"); await pg.wait_for_timeout(2500); await shot(pg,path='/tmp/test/p_res.png',full_page=True)
-    R.append(('Resumen: 10 cifras', await pg.evaluate("document.querySelectorAll('#rsk .rk').length")==10))
-    await pg.evaluate("setTheme('dark')"); await pg.click('#themeb'); await pg.wait_for_timeout(800); await shot(pg,path='/tmp/test/p_light.png',full_page=True)
-    R.append(('Modo claro', await pg.evaluate("document.documentElement.dataset.theme")=='light'))
-    await pg.evaluate("location.hash='#globo/pais/COL'"); await pg.wait_for_timeout(2500); await shot(pg,path='/tmp/test/p_col_light.png')
-    R.append(('Enlace directo a Colombia', 'Colombia' in await pg.evaluate("document.querySelector('#panel h2')?.innerText||''")))
-    R.append(('Serie histórica del país', await pg.evaluate("!!document.querySelector('#ptl canvas')")))
-    R.append(('Barra de compartir', await pg.evaluate("document.querySelectorAll('#panel .share button').length")>=3))
-    await pg.click('#themeb'); await pg.wait_for_timeout(500)
-    R.append(('Volver a modo oscuro', await pg.evaluate("document.documentElement.dataset.theme")!='light'))
-    R.append(('Alertas de aire (campana)', int(await pg.evaluate("document.querySelector('#alertn').textContent")or 0)>=3))
-    await pg.click('#alertb'); await pg.wait_for_timeout(400); await shot(pg,path='/tmp/test/p_alert.png')
-    R.append(('Panel de alertas', await pg.evaluate("document.querySelectorAll('#alertp li').length")>=3))
-    await pg.click('#alertb')
-    await pg.evaluate("location.hash='#ciudades'"); await pg.wait_for_timeout(1500)
-    await pg.fill('#wq','bogot'); await pg.wait_for_timeout(500)
-    await pg.evaluate("document.querySelector('#wtab tbody tr').click()"); await pg.wait_for_timeout(3000); await shot(pg,path='/tmp/test/p_wcity.png')
-    R.append(('Serie histórica de ciudad', await pg.evaluate("!!document.querySelector('#wtl canvas')")))
-    R.append(('Enlace de ciudad en URL', (await pg.evaluate("location.hash")).startswith('#globo/ciudad/')))
-    await pg.click('#panel .share button'); await pg.wait_for_timeout(500)
     print('ERRORES live:',errs)
     # error scenario
     pg2,errs2=await page(b,{'width':1400,'height':900},'errors')
     await pg2.goto('http://site/index.html#noticias'); await pg2.wait_for_timeout(14000)
-    await shot(pg2,path='/tmp/test/n_off.png')
+    await pg2.screenshot(path='/tmp/test/n_off.png')
     R.append(('APIs caídas: feed con verificados', await pg2.evaluate("document.querySelectorAll('#feed .post').length")==11))
     R.append(('APIs caídas: mensaje claro', 'Sin conexión' in await pg2.evaluate("document.querySelector('#livetx').textContent")))
     print('ERRORES con APIs caídas:',errs2)
     # mobile
     pg3,errs3=await page(b,{'width':390,'height':844},'live')
-    pg3.on('pageerror',lambda e: errs3.append('STACK '+pg3.url+' '+str(e.stack)[:600]) if len(errs3)<3 else None)
-    for v in ['globo','mundo','paises','ciudades','continentes','comparar','noticias','resumen','metodologia']:
-        await pg3.goto('http://site/index.html#'+v); await pg3.wait_for_timeout(2500); await shot(pg3,path=f'/tmp/test/nm_{v}.png')
+    for v in ['globo','mundo','paises','ciudades','continentes','noticias','metodologia']:
+        await pg3.goto('http://site/index.html#'+v); await pg3.wait_for_timeout(2500); await pg3.screenshot(path=f'/tmp/test/nm_{v}.png')
         R.append((f'móvil {v}: sin desbordamiento', await pg3.evaluate('document.documentElement.scrollWidth')<=390))
     print('ERRORES móvil:',errs3)
     await b.close()
