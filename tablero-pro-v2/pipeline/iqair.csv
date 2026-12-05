@@ -1,0 +1,351 @@
+rank;city;country;pm25_2025
+1;Loni;India;112.5
+2;Hotan;China;109.6
+3;Byrnihat;India;101.1
+4;Delhi;India;99.6
+5;Faisalabad;Pakistan;98.8
+6;Rahim Yar Khan;Pakistan;92.6
+7;Ghaziabad;India;89.2
+8;Lahore;Pakistan;88.9
+9;Sukkur;Pakistan;88.6
+10;Ula;India;86.8
+11;Pattoki;Pakistan;86.7
+12;Mullanpur Dhaka;India;86.2
+13;Lodhran;Pakistan;85.3
+14;Kashgar;China;84
+15;Madhyamgram;India;83.3
+16;New Delhi;India;82.2
+17;Peshawar;Pakistan;81.7
+18;Noida;India;80.5
+19;Kizilsu;China;79.7
+20;Sialkot;Pakistan;78.6
+21;Greater Noida;India;77.2
+22;Aksu;China;74.9
+23;Gurugram;India;74.6
+24;Mandi Bahauddin;Pakistan;74.4
+25;Bhiwadi;India;74.1
+26;Karaganda;Kazakhstan;72.6
+27;Hajipur;India;71.5
+28;Multan;Pakistan;71.1
+29;Muzaffarnagar;India;69.1
+30;Fergana;Uzbekistan;68.8
+31;Talcher;India;68.1
+32;Dhaka;Bangladesh;68
+33;Bahawalpur;Pakistan;67.7
+34;Hapur;India;67.6
+35;Baghpat;India;65.8
+36;Bulandshahr;India;64.5
+37;Igdir;Turkey;64.4
+38;Jhang;Pakistan;63.6
+39;Mandideep;India;63
+40;Singrauli;India;62.9
+41;Barrackpore;India;62.6
+42;Meerut;India;61.8
+43;Gummidipoondi;India;61.5
+44;Mandi Gobindgarh;India;60
+45;Baddi;India;59.6
+46;Baruipur;India;59
+47;Angul;India;58.5
+48;Bihar Sharif;India;57.7
+49;Pali;India;57.7
+50;Mirpur Khas;Pakistan;57.7
+51;Dushanbe;Tajikistan;57.3
+52;Thai Nguyen;Vietnam;56.4
+53;Howrah;India;55.1
+54;Patna;India;54.8
+55;Pithampur;India;54.6
+56;Sri Ganganagar;India;54.4
+57;Chandigarh;India;54.3
+58;Lucknow;India;54.2
+59;Bali;India;53.9
+60;Araria;India;53.8
+61;N'Djamena;Chad;53.6
+62;Durgapur;India;53.6
+63;Kishanganj;India;53.5
+64;Rourkela;India;53.1
+65;Aurangabad;India;53
+66;Ludhiana;India;52.8
+67;Khurja;India;52.8
+68;Khulna;Bangladesh;52.7
+69;Asansol;India;52.2
+70;Wujiaqu;China;52
+71;Visakhapatnam;India;51.8
+72;Haora;India;51.5
+73;South Tangerang;Indonesia;51.5
+74;Buca;Turkey;51.5
+75;Nalbari;India;51.4
+76;Manesar;India;51.1
+77;Kolkata;India;51
+78;Jaipur;India;50.7
+79;Gwalior;India;50.5
+80;Kinshasa;Democratic Republic of the Congo;50.2
+81;Rajgir;India;50.2
+82;Sasaram;India;50.2
+83;Balasore;India;49.9
+84;Hanumangarh;India;49.6
+85;Tonk;India;49.6
+86;Rawalpindi;Pakistan;49.1
+87;Bac Ninh;Vietnam;48.7
+88;Vapi;India;48.6
+89;Srinagar;India;48.4
+90;Chittoor;India;48.3
+91;Begusarai;India;48.3
+92;Islamabad;Pakistan;48.1
+93;Barbil;India;48
+94;Dholpur;India;48
+95;Sikar;India;47.9
+96;Kota;India;47.6
+97;Haldia;India;47.5
+98;Cuttack;India;47.3
+99;Gitarama;Rwanda;47.1
+100;Guliston;Uzbekistan;47.1
+101;Amritsar;India;46.6
+102;Van Giang;Vietnam;46.6
+103;Muzaffarpur;India;46.5
+104;Khanna;India;46.4
+105;Siwan;India;46.3
+106;Churu;India;46.3
+107;Saharsa;India;46.2
+108;Buxar;India;46.1
+109;Byasanagar;India;46.1
+110;Udaipur;India;46
+111;Karachi;Pakistan;45.9
+112;Hanoi;Vietnam;45.9
+113;Kuwait City;Kuwait;45.7
+114;Turpan;China;45.6
+115;Suakati;India;45.6
+116;Kashipur;India;45.3
+117;Jalandhar;India;45.1
+118;Nagpur;India;45
+119;Cikande;Indonesia;45
+120;Guwahati;India;44.7
+121;Malegaon;India;44.7
+122;Bileipada;India;44.7
+123;Munger;India;44.6
+124;Bhilwara;India;44.6
+125;Cikarang;Indonesia;44.6
+126;Ahmedabad;India;44.4
+127;Baghdad;Iraq;44.3
+128;Purnia;India;44.2
+129;Kampala;Uganda;44.2
+130;Nagaon;India;44.1
+131;Bhubaneswar;India;44.1
+132;Xianyang;China;44
+133;Luohe;China;43.8
+134;Heze;China;43.6
+135;Jhunjhunu;India;43.6
+136;Xuchang;China;43.5
+137;Ulhasnagar;India;43.5
+138;Jalgaon;India;43.4
+139;Kaifeng;China;43.3
+140;Chhapra;India;43.3
+141;Umkomaas;South Africa;43.3
+142;Ruwais;United Arab Emirates;43.3
+143;Hebi;China;43.1
+144;Gaya;India;43
+145;Anyang;China;42.9
+146;Kanpur;India;42.9
+147;Bhagalpur;India;42.8
+148;Baripada;India;42.8
+149;Jingzhou;China;42.7
+150;Gorakhpur;India;42.7
+151;Jiyuan;China;42.6
+152;Xiangyang;China;42.6
+153;Depok;Indonesia;42.6
+154;Jingmen;China;42.5
+155;Calangute;India;42.4
+156;Bhiwandi;India;42.4
+157;Pimpri Chinchwad;India;42.4
+158;Chittorgarh;India;42.4
+159;Puyang;China;42.3
+160;Zhoukou;China;42.3
+161;Samastipur;India;42.3
+162;Ankleshwar;India;42.1
+163;Patan;Nepal;42.1
+164;Abbottabad;Pakistan;42.1
+165;Pasay;Philippines;42
+166;Motihari;India;41.9
+167;Ras Al-Khaimah;United Arab Emirates;41.8
+168;Vatva;India;41.6
+169;Dhanbad;India;41.4
+170;Bikaner;India;41.4
+171;Siliguri;India;41.4
+172;Patiala;India;41.3
+173;Ajmer;India;41.2
+174;Katihar;India;41.1
+175;Xingtai;China;41
+176;Cairo;Egypt;40.8
+177;Badlapur;India;40.8
+178;Dhule;India;40.8
+179;Jalna;India;40.7
+180;Hung Yen;Vietnam;40.7
+181;Shangqiu;China;40.6
+182;Xian;China;40.6
+183;Buduran;Indonesia;40.6
+184;Gresik;Indonesia;40.6
+186;Fuyang;China;40.5
+187;Xuzhou;China;40.5
+188;Weinan;China;40.5
+189;Dewas;India;40.5
+190;Huaibei;China;40.4
+191;Dausa;India;40.4
+192;Jiaozuo;China;40.3
+193;Parbhani;India;40.3
+194;Xinxiang;China;40.2
+195;Bundi;India;40.2
+196;Yuncheng;China;40
+197;Nagaur;India;40
+198;Jizzax;Uzbekistan;40
+199;Salor;Uzbekistan;40
+200;Habshan;United Arab Emirates;39.9
+201;Zaozhuang;China;39.7
+202;Manguraha;India;39.7
+203;Zhengzhou;China;39.6
+204;Shihezi;China;39.6
+205;Jhalawar;India;39.6
+206;Bhaktapur;Nepal;39.6
+207;Bozhou;China;39.5
+208;Handan;China;39.5
+209;Hengshui;China;39.5
+210;Sangli;India;39.5
+211;Coimbatore;India;39.5
+212;Pervomayka;Kazakhstan;39.4
+213;Sylhet;Bangladesh;39.3
+214;Jining;China;39.3
+215;Tangerang;Indonesia;39.3
+216;Suizhou;China;39.2
+217;Suqian;China;39.2
+218;Mahad;India;39.2
+219;Rupnagar;India;39.2
+220;Pingdingshan;China;39.1
+221;Kadapa;India;39.1
+222;Moradabad;India;39.1
+223;Xiaogan;China;39
+224;Kathmandu;Nepal;39
+225;Tashkent;Uzbekistan;39
+226;Anantapur;India;38.9
+227;Bhopal;India;38.9
+228;Bluff;South Africa;38.9
+229;Ajman;United Arab Emirates;38.9
+230;Suzhou;China;38.8
+231;Wuhan;China;38.8
+232;Baoji;China;38.8
+233;Vijayawada;India;38.7
+234;Rairangpur;India;38.7
+235;Qarshi;Uzbekistan;38.7
+236;Abu Dhabi;United Arab Emirates;38.6
+237;Thanh Pho Nam Dinh;Vietnam;38.6
+238;Linyi;China;38.5
+239;Nanyang;China;38.4
+240;Liaocheng;China;38.4
+241;Morjim;India;38.4
+242;Thiruvananthapuram;India;38.4
+243;Baoding;China;38.3
+244;Cangzhou;China;38.3
+245;Jalore;India;38.3
+246;Temirtau;Kazakhstan;38.3
+248;Harbin;China;38.1
+249;Lonavla;India;38.1
+250;Suihua;China;38
+251;Bettiah;India;38
+252;Ratlam;India;38
+253;Ahmednagar;India;38
+254;Yen Dinh;Vietnam;38
+255;Lanzhou;China;37.9
+256;Zhongwei;China;37.9
+257;Aurangabad;India;37.9
+258;Linxia;China;37.8
+259;Yiyang;China;37.8
+260;Belapur;India;37.8
+261;Bengbu;China;37.7
+262;Gandhinagar;India;37.7
+263;Zhuzhou;China;37.6
+264;Bayinguoleng Mengguzizhizhou;China;37.6
+265;Kalyan;India;37.6
+266;Nashik;India;37.6
+267;Pune;India;37.6
+268;Kigali;Rwanda;37.5
+269;Vereeniging;South Africa;37.4
+270;Huainan;China;37.3
+271;Shijiazhuang;China;37.3
+272;Katni;India;37.3
+273;Changde;China;37.2
+274;Sawai Madhopur;India;37.2
+275;Dehradun;India;37.2
+276;Luoyang;China;37.1
+277;Nanded;India;37.1
+278;Jaisalmer;India;37.1
+279;Agra;India;37.1
+280;Coyhaique;Chile;37
+281;Taian;China;37
+282;Urumqi;China;37
+283;Dungarpur;India;37
+284;Huyen Kim Boi;Vietnam;37
+285;Changsha;China;36.9
+286;Tumidih;India;36.9
+287;Banswara;India;36.9
+288;Bharatpur;India;36.9
+289;Katunje;Nepal;36.9
+290;Dezhou;China;36.8
+291;Deyang;China;36.8
+292;Latur;India;36.7
+293;Gornji Milanovac;Serbia;36.7
+294;Eloor;India;36.6
+295;Navi Mumbai;India;36.6
+296;Xiangtan;China;36.5
+297;Linfen;China;36.5
+298;Hai BaTrung;Vietnam;36.5
+299;Tianjin;China;36.3
+300;Rajamahendravaram;India;36.3
+301;Jodhpur;India;36.3
+302;Basse Santa Su;Gambia;36.2
+303;Wuwei;China;36.1
+304;Gayathi;United Arab Emirates;36.1
+305;Vinh Yen;Vietnam;36.1
+306;Lyantonde;Uganda;36
+307;Manama;Bahrain;35.9
+308;Langfang;China;35.9
+309;Guangan;China;35.9
+310;Bathinda;India;35.9
+311;Abuja;Nigeria;35.9
+312;Tongling;China;35.8
+313;Dubai;United Arab Emirates;35.8
+314;Huanggang;China;35.7
+315;Chandrapur;India;35.7
+316;Zhumadian;China;35.6
+317;Fushun;China;35.6
+318;Luzhou;China;35.6
+319;Tirupati;India;35.6
+320;Nacimiento;Chile;35.5
+321;Sanmenxia;China;35.5
+322;Loudi;China;35.5
+323;Zakher;United Arab Emirates;35.5
+324;Samarqand;Uzbekistan;35.5
+325;Ezhou;China;35.4
+326;Serpong;Indonesia;35.4
+327;Huaian;China;35.3
+328;Yichang;China;35.2
+329;Thanh Pho Thai Binh;Vietnam;35.2
+330;Hanzhong;China;35.1
+331;Zibo;China;35.1
+332;Virar;India;35.1
+333;Brajrajnagar;India;35.1
+334;Navoiy;Uzbekistan;35.1
+335;Leshan;China;35
+336;Karauli;India;35
+337;Burunday;Kazakhstan;35
+338;Haripur;Pakistan;35
+339;Taiyuan;China;34.9
+340;Yibin;China;34.8
+341;Prayagraj;India;34.8
+342;Shaoyang;China;34.7
+343;Arrah;India;34.7
+344;Seyid Sadiq;Iraq;34.7
+345;Tieling;China;34.6
+346;Tongchuan;China;34.6
+347;Neijiang;China;34.6
+348;Bandung;Indonesia;34.6
+349;Hengyang;China;34.5
+350;Zhenjiang;China;34.5
+351;Jilin;China;34.5
+353;Talghar;Kazakhstan;34.3
