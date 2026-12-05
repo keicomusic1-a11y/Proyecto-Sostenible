@@ -3,6 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://platform.twitter.com https://cdn.syndication.twimg.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://platform.twitter.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; connect-src 'self' https://air-quality-api.open-meteo.com https://public.api.bsky.app https://mastodon.social https://cdn.jsdelivr.net; frame-src https://platform.twitter.com https://syndication.twitter.com https://x.com https://twitter.com; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
 <title>Globo de la insostenibilidad urbana</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..800&family=JetBrains+Mono:wght@400..700&display=swap" rel="stylesheet">
@@ -695,7 +697,7 @@ function showWorldCity(c){sel=null;const cc=D.countries[c.iso]||{};
   $('#back').onclick=home;
   mk('wsec',{grid:{left:8,right:40,top:6,bottom:6,containLabel:true},tooltip:{trigger:'axis',axisPointer:{type:'shadow'},valueFormatter:v=>v+' %'},xAxis:{type:'value',max:100,...ax},yAxis:{type:'category',inverse:true,data:SEC,axisLabel:{color:'#e8f0f2'}},series:[{type:'bar',data:c.sec.map((v,i)=>({value:v,itemStyle:{color:['#ff5a4a','#f2b01e','#7c8cff','#5fd3f3','#22c39a','#b48cff'][i],borderRadius:[0,5,5,0]}})),label:{show:true,position:'right',color:'#eaf3f5',formatter:p=>p.value+' %'}}]});
   const drawL=()=>{const a=LIVE.air['w'+c.id],b=document.getElementById('wLive');if(!b)return;if(!a){b.innerHTML=`<p class="lbl" style="margin:0">Aire en este momento: ${LIVE.ok===false?'no disponible en este visor (abre el HTML descargado).':'cargando…'}</p>`;return}
-    b.innerHTML=`<p class="lbl" style="margin:0">● En vivo · ${esc(a.t.slice(11,16))} hora local (${esc(a.tz||'')}) · modelo CAMS vía <a href="https://open-meteo.com/en/docs/air-quality-api" target="_blank" rel="noopener">Open-Meteo</a></p><div style="display:flex;gap:20px;flex-wrap:wrap;align-items:end;margin-top:6px"><div><div class="k" style="font-size:36px;color:${aqiCol(a.pm)}">${nf(a.pm)}</div><div class="lbl">µg/m³ de PM2.5 ahora (${nf(a.pm/5,0)} × guía OMS)</div></div><div><div class="k" style="font-size:36px">${a.aqi??'–'}</div><div class="lbl">índice AQI de EE. UU.</div></div></div><div class="fig" style="min-height:110px;margin-top:6px"><div class="chart" id="wspark"></div></div>`;
+    b.innerHTML=`<p class="lbl" style="margin:0">● En vivo · ${esc(a.t.slice(11,16))} hora local (${esc(a.tz||'')}) · modelo CAMS vía <a href="https://open-meteo.com/en/docs/air-quality-api" target="_blank" rel="noopener">Open-Meteo</a></p><div style="display:flex;gap:20px;flex-wrap:wrap;align-items:end;margin-top:6px"><div><div class="k" style="font-size:36px;color:${aqiCol(a.pm)}">${nf(a.pm)}</div><div class="lbl">µg/m³ de PM2.5 ahora (${nf(a.pm/5,0)} × guía OMS)</div></div><div><div class="k" style="font-size:36px">${Number.isFinite(+a.aqi)&&a.aqi!=null?Math.round(+a.aqi):'–'}</div><div class="lbl">índice AQI de EE. UU.</div></div></div><div class="fig" style="min-height:110px;margin-top:6px"><div class="chart" id="wspark"></div></div>`;
     mk('wspark',{grid:{left:4,right:8,top:8,bottom:4,containLabel:true},tooltip:{trigger:'axis'},xAxis:{type:'category',data:a.h.map(p=>p[0]),axisLabel:{color:'#93aab3',fontSize:10},axisLine:{lineStyle:{color:'#1f3743'}}},yAxis:{type:'value',...ax,axisLabel:{color:'#93aab3',fontSize:10}},series:[{type:'line',name:'PM2.5',smooth:true,symbol:'none',data:a.h.map(p=>p[1]),lineStyle:{color:'#5fd3f3'},areaStyle:{color:'rgba(95,211,243,.15)'}}]})};
   drawL();wcAirOne(c).then(drawL).catch(()=>{if(LIVE.ok!==true)LIVE.ok=false;drawL()});
   if(location.hash!=='#globo')history.replaceState(null,'','#globo')}
@@ -792,7 +794,7 @@ function noticias(){
   const xsel=$('#xsel');if(!xsel.options.length)xsel.innerHTML=XA.flatMap(([,l])=>l).map(([h,n])=>`<option value="${h}">@${h} · ${esc(n)}</option>`).join('');
   feedUI();
 }
-$('#xload').onclick=()=>{const h=$('#xsel').value,box=$('#xtl');
+$('#xload').onclick=()=>{const h=$('#xsel').value,box=$('#xtl');if(!/^[A-Za-z0-9_]{1,15}$/.test(h))return;
   box.innerHTML=`<a class="twitter-timeline" data-theme="dark" data-height="600" data-chrome="noheader nofooter transparent" href="https://twitter.com/${h}">Cargando publicaciones de @${h}…</a>`;
   const fail=()=>{if(!box.querySelector('iframe'))box.innerHTML=`<p class="note">Este visor no permite cargar X (o X pidió iniciar sesión). <a href="https://x.com/${h}" target="_blank" rel="noopener">Abrir @${h} en X</a>.</p>`};
   if(window.twttr&&twttr.widgets){twttr.widgets.load(box);setTimeout(fail,8000);return}
@@ -820,7 +822,7 @@ function refreshLive(){
 function cityLive(c){const b=document.getElementById('cityLive');if(!b)return;const a=LIVE.air[c.city];
   if(!a){b.innerHTML=`<p class="lbl" style="margin:0">Aire en este momento: ${LIVE.ok===false?'no disponible en este visor (abre el HTML descargado).':'cargando…'}</p>`;return}
   b.innerHTML=`<p class="lbl" style="margin:0">● En vivo · ${esc(a.t.slice(11,16))} hora local (${esc(a.tz||'')}) · modelo CAMS vía <a href="https://open-meteo.com/en/docs/air-quality-api" target="_blank" rel="noopener">Open-Meteo</a></p>
-  <div style="display:flex;gap:20px;flex-wrap:wrap;align-items:end;margin-top:6px"><div><div class="k" style="font-size:36px;color:${aqiCol(a.pm)}">${nf(a.pm)}</div><div class="lbl">µg/m³ de PM2.5 ahora (${nf(a.pm/5,0)} × guía OMS)</div></div><div><div class="k" style="font-size:36px">${a.aqi??'–'}</div><div class="lbl">índice AQI de EE. UU.</div></div></div>
+  <div style="display:flex;gap:20px;flex-wrap:wrap;align-items:end;margin-top:6px"><div><div class="k" style="font-size:36px;color:${aqiCol(a.pm)}">${nf(a.pm)}</div><div class="lbl">µg/m³ de PM2.5 ahora (${nf(a.pm/5,0)} × guía OMS)</div></div><div><div class="k" style="font-size:36px">${Number.isFinite(+a.aqi)&&a.aqi!=null?Math.round(+a.aqi):'–'}</div><div class="lbl">índice AQI de EE. UU.</div></div></div>
   <div class="fig" style="min-height:120px;margin-top:6px"><div class="chart" id="spark"></div></div>`;
   mk('spark',{grid:{left:4,right:8,top:8,bottom:4,containLabel:true},tooltip:{trigger:'axis'},xAxis:{type:'category',data:a.h.map(p=>p[0]),axisLabel:{color:'#93aab3',fontSize:10},axisLine:{lineStyle:{color:'#1f3743'}}},yAxis:{type:'value',...ax,axisLabel:{color:'#93aab3',fontSize:10}},series:[{type:'line',name:'PM2.5',smooth:true,symbol:'none',data:a.h.map(p=>p[1]),lineStyle:{color:'#5fd3f3'},areaStyle:{color:'rgba(95,211,243,.15)'}}]})}
 function g9(){const rows=ALL.filter(c=>LIVE.air[c.city]).map(c=>[c.es,LIVE.air[c.city].pm]).sort((a,b)=>a[1]-b[1]);
@@ -853,9 +855,11 @@ async function bskyAll(){const seen=new Set(),jobs=[];
       fresh.push({id,src:'bsky',t:p.indexedAt||p.record.createdAt,name:p.author.displayName||a,handle:'@'+(p.author.handle||a),avatar:p.author.avatar,text:tx,title:ex&&ex.title,desc:ex&&ex.description,link:ex&&ex.uri,thumb:(ex&&ex.thumb)||img,dom,url:'https://bsky.app/profile/'+(p.author.handle||a)+'/post/'+p.uri.split('/').pop(),topic:ch==='clima'?'tierra':ch==='es'?classify(full,'tierra'):classify(full,ch),es:ch==='es'||ES_RX.test(tx)})})}catch(e){}}));
   FEED.bN=jobs.length;FEED.bOk=ok;if(ok){FEED.bT=new Date();LIVE.newsT=FEED.bT;LIVE.ok=true}
   ingest(fresh);liveStatus()}
+// Convierte el HTML de Mastodon en texto plano sin ejecutarlo: DOMParser crea un documento inerte (no carga imágenes ni ejecuta manejadores).
+function htmlText(h){const doc=new DOMParser().parseFromString(String(h||'').replace(/<br\s*\/?>/gi,'\n').replace(/<\/p>/gi,'\n\n'),'text/html');return (doc.body.textContent||'').trim()}
 async function mastoLive(){const tags=['cambioclimatico','climatechange','COP31','medioambiente'];let fresh=[],ok=0;
   await Promise.all(tags.map(async t=>{try{const r=await getJSON('https://mastodon.social/api/v1/timelines/tag/'+t+'?limit=15');ok++;
-    r.forEach(p=>{const id='m'+p.id;if(FEED.items.has(id)||p.sensitive)return;const d=document.createElement('div');d.innerHTML=String(p.content||'').replace(/<br\s*\/?>/g,'\n').replace(/<\/p>/g,'\n\n');const tx=(d.textContent||'').trim();if(!tx)return;
+    r.forEach(p=>{const id='m'+p.id;if(FEED.items.has(id)||p.sensitive)return;const tx=htmlText(p.content);if(!tx)return;
       const m=(p.media_attachments||[]).find(x=>x.type==='image');const cd=p.card||null;
       fresh.push({id,src:'masto',t:p.created_at,name:p.account.display_name||p.account.username,handle:'@'+p.account.acct,avatar:p.account.avatar_static||p.account.avatar,text:tx,title:cd&&cd.title,link:cd&&cd.url,thumb:(cd&&cd.image)||(m&&m.preview_url),dom:cd&&cd.provider_name,url:p.url,topic:classify(tx,'tierra'),es:p.language==='es'})})}catch(e){}}));
   if(ok){FEED.mT=new Date();LIVE.mT=FEED.mT;if(LIVE.ok==null)LIVE.ok=true}
@@ -874,7 +878,7 @@ function match(x){if(!FEED.src[x.src])return false;if(FEED.mode==='live'&&x.src=
   if(FEED.term&&!FEED.term.test(hay))return false;
   if(FEED.q&&!hay.toLowerCase().includes(FEED.q))return false;return true}
 const rel=t=>{const s=(Date.now()-new Date(t))/1000;if(s<45)return 'ahora';if(s<3600)return 'hace '+Math.round(s/60)+' min';if(s<86400)return 'hace '+Math.round(s/3600)+' h';return new Date(t).toLocaleDateString('es-ES',{day:'numeric',month:'short',year:s>3e7?'numeric':undefined})};
-const safeU=u=>/^https?:\/\//.test(u||'')?String(u).replace(/"/g,'%22'):'';
+const safeU=u=>/^https?:\/\//i.test(u||'')?esc(String(u).replace(/"/g,'%22')):'';
 const hue=s=>{let h=0;for(const ch of String(s))h=(h*31+ch.charCodeAt(0))%360;return h};
 function avatar(x){const ini=esc(String(x.name).replace(/[^\p{L}\p{N} ]/gu,'').split(/\s+/).filter(Boolean).slice(0,2).map(w=>w[0]).join('').toUpperCase()||'·');
   return `<div class="av" style="background:hsl(${hue(x.handle)} 65% 68%)">${ini}${safeU(x.avatar)?`<img src="${safeU(x.avatar)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">`:''}</div>`}

@@ -12,3 +12,9 @@ Tablero 3D de insostenibilidad urbana: un globo interactivo que clasifica ciudad
 ## Fuentes principales
 
 IQAir (PM2.5 2025), OWID, Banco Mundial (OMS/ODS), Yale EPI 2024, GHS-UCDB R2024A y EDGAR (emisiones urbanas). Capa en vivo: Open-Meteo/CAMS, Bluesky y Mastodon.
+
+## Seguridad
+
+- El tablero no usa ninguna clave ni token: todas las fuentes en vivo (Open-Meteo, Bluesky y Mastodon) son públicas y sin autenticación. Si algún día se agrega una fuente con clave (por ejemplo OpenAQ), debe ir en un archivo `.env` o en una variable de entorno, que `.gitignore` ya excluye, y nunca dentro del HTML: todo lo que va en el HTML es visible para cualquiera.
+- El texto que llega de redes sociales se inserta siempre como texto escapado, nunca como HTML. El HTML de Mastodon se convierte en texto con `DOMParser`, que no ejecuta código.
+- La página declara una política de seguridad de contenido (CSP) que solo permite conectarse a las fuentes de datos del tablero.

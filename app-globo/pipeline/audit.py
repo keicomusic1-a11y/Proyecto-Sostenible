@@ -13,10 +13,11 @@ def bs(url):
     import datetime,random
     now=datetime.datetime.utcnow()
     return {"feed":[{"post":{"uri":f"at://did:x/app.bsky.feed.post/{a}{k}{random.random()}","indexedAt":(now-datetime.timedelta(minutes=k*7+random.randint(0,5))).strftime('%Y-%m-%dT%H:%M:%SZ'),"author":{"displayName":a,"handle":a,"avatar":"https://cdn.bsky.app/av.jpg"},"record":{"text":f"{a}: climate and energy post {k} COP31 <img src=x onerror=alert(1)>"},"embed":{"external":{"uri":f"https://example.com/{a}/{k}","title":"Titular de clima "+str(k),"thumb":"https://cdn.bsky.app/t.jpg"}}}} for k in range(3)]}
-MS=[{"id":"1","created_at":"2026-12-05T13:11:55.000Z","content":"<p>Prueba #cambioclimatico</p>","url":"https://mastodon.social/@x/1","account":{"display_name":"Ana","acct":"ana"}}]
+MS=[{"id":"1","created_at":"2026-12-05T13:11:55.000Z","content":"<p>Prueba #cambioclimatico<img src=x onerror=\"window.__xss=1\"><script>window.__xss=2</script></p>","url":"https://mastodon.social/@x/1","account":{"display_name":"Ana","acct":"ana"}}]
 async def page(b,vp,mode):
     pg=await b.new_page(viewport=vp); errs=[]
     pg.on('pageerror',lambda e: errs.append('PAGEERR '+str(e)))
+    pg.on('console',lambda m: errs.append('CSP '+m.text) if 'Content Security Policy' in m.text else None)
     pg.on('console',lambda m: errs.append('CONSOLE '+m.text) if m.type=='error' and 'ERR_FAILED' not in m.text else None)
     pg.on('dialog',lambda d: errs.append('DIALOG '+d.message))
     async def h(route):
@@ -93,7 +94,7 @@ async def main():
     R.append(('feed: publicaciones de Bluesky', await pg.evaluate("document.querySelectorAll('#feed .post .sc.bsky').length")>0))
     R.append(('feed: Mastodon', await pg.evaluate("document.querySelectorAll('#feed .post .sc.masto').length")>0))
     R.append(('feed: 11 verificados', await pg.evaluate("document.querySelectorAll('#feed .post .sc.fact').length")==11))
-    R.append(('sin HTML inyectado', await pg.evaluate("!document.querySelector('#feed img[src=x]')")))
+    R.append(('sin HTML inyectado', await pg.evaluate("!document.querySelector('#feed img[src=x]')&&!window.__xss")))
     R.append(('avatares y miniaturas', await pg.evaluate("!!document.querySelector('#feed .av img')&&!!document.querySelector('#feed .lcard')")))
     await pg.click('#ttabs button[data-m=fact]'); await pg.wait_for_timeout(500)
     R.append(('pestaña Verificados', await pg.evaluate("document.querySelectorAll('#feed .post').length")==11))
