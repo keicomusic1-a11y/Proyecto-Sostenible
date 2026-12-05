@@ -1,0 +1,985 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Globo de la insostenibilidad urbana</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..800&family=JetBrains+Mono:wght@400..700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: sala de control de un observatorio climático; precisa, viva, con cifras que mandan.
+   IDEA: el planeta visto de noche desde órbita, con un pulso de noticias que no se detiene.
+   COLOUR and TYPE: noche azul profundo con cristal, cian de instrumento, rojo señal, ámbar y verde; Archivo para todo, JetBrains Mono para horas y fuentes.
+   LAYOUT: barra superior fija con pestañas y estado en vivo, cinta de última hora, vistas a pantalla completa. */
+:root{color-scheme:dark;--bg:#050b11;--bg1:#08131b;--bg2:rgba(14,30,40,.62);--glass:rgba(13,28,38,.72);--line:rgba(148,190,205,.13);--line2:rgba(148,190,205,.22);--ink:#eaf3f5;--mut:#8ea6b0;--r:#ff5a4a;--a:#f2b01e;--v:#22c39a;--acc:#5fd3f3;--acc2:#7c8cff;--rad:16px;--hh:132px;--mono:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,monospace;--sh:0 1px 0 rgba(255,255,255,.04) inset,0 10px 30px -12px rgba(0,0,0,.6)}
+*{box-sizing:border-box;min-width:0}
+html{scrollbar-color:#1d3542 transparent}
+body{margin:0;color:var(--ink);font:15.5px/1.5 Archivo,system-ui,sans-serif;overflow-x:clip;background:radial-gradient(1200px 600px at 75% -10%,rgba(95,211,243,.10),transparent 60%),radial-gradient(900px 500px at -10% 30%,rgba(124,140,255,.08),transparent 60%),var(--bg);background-attachment:fixed;min-height:100vh}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;background-image:linear-gradient(rgba(148,190,205,.035) 1px,transparent 1px),linear-gradient(90deg,rgba(148,190,205,.035) 1px,transparent 1px);background-size:44px 44px;mask-image:linear-gradient(#000,transparent 70%);z-index:0}
+main,header,.ticker{position:relative;z-index:1}
+a{color:var(--acc);text-decoration-thickness:1px;text-underline-offset:3px}
+::selection{background:rgba(95,211,243,.3)}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px;border-radius:8px}
+/* barra superior */
+header.top{position:sticky;top:0;z-index:20;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px 24px;align-items:center;padding:12px max(2.4vw,16px);background:rgba(5,11,17,.78);backdrop-filter:blur(14px) saturate(140%);-webkit-backdrop-filter:blur(14px) saturate(140%);border-bottom:1px solid var(--line)}
+.brand{display:flex;gap:14px;align-items:center}
+.logo{width:42px;height:42px;flex:none;border-radius:12px;display:grid;place-items:center;background:conic-gradient(from 210deg,#22c39a,#5fd3f3,#7c8cff,#ff5a4a,#f2b01e,#22c39a);box-shadow:0 0 24px rgba(95,211,243,.35)}
+.logo svg{width:30px;height:30px;background:#050b11;border-radius:9px;padding:4px}
+.eyebrow{font:600 11px/1 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--acc)}
+h1{font:800 clamp(19px,2.1vw,27px)/1.1 Archivo,system-ui,sans-serif;font-stretch:110%;margin:4px 0 0;letter-spacing:-.01em}
+.sub{color:var(--mut);margin:4px 0 0;max-width:90ch;font-size:13.5px;display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden}
+.hright{display:contents}
+#live{grid-column:2;grid-row:1;justify-self:end}
+nav.tabs{grid-column:1/-1;justify-self:start}
+.pill{display:inline-flex;align-items:center;gap:8px;padding:6px 12px;border-radius:999px;border:1px solid var(--line);background:rgba(255,255,255,.03);font:500 12.5px/1.2 var(--mono);color:var(--mut);max-width:520px}
+.pulse{position:relative;width:9px;height:9px;border-radius:50%;flex:none;background:#555}
+.pulse.on{background:var(--v)}.pulse.on::after{content:"";position:absolute;inset:-5px;border-radius:50%;border:2px solid var(--v);animation:ping 1.8s ease-out infinite}
+.pulse.off{background:var(--r)}
+@keyframes ping{from{transform:scale(.4);opacity:.9}to{transform:scale(1.5);opacity:0}}
+nav.tabs{display:flex;gap:2px;padding:4px;border-radius:14px;background:rgba(255,255,255,.035);border:1px solid var(--line);flex-wrap:wrap}
+nav.tabs a{display:inline-flex;align-items:center;gap:7px;min-height:38px;padding:0 13px;border-radius:10px;color:var(--mut);text-decoration:none;font:600 14px Archivo,system-ui,sans-serif;transition:background .2s,color .2s}
+nav.tabs a svg{width:16px;height:16px;opacity:.85}
+nav.tabs a:hover{color:var(--ink);background:rgba(255,255,255,.05)}
+nav.tabs a[aria-current=page]{color:#041016;background:linear-gradient(135deg,#7ee2f8,#5fd3f3 45%,#8fe7c8);box-shadow:0 4px 18px -4px rgba(95,211,243,.55)}
+/* cinta de última hora */
+.ticker{display:flex;align-items:stretch;height:38px;border-bottom:1px solid var(--line);background:linear-gradient(90deg,rgba(255,90,74,.08),rgba(5,11,17,.4) 30%);overflow:hidden;position:sticky;top:var(--th,66px);z-index:19;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+.tk-lab{flex:none;display:flex;align-items:center;gap:8px;padding:0 14px;font:700 11px/1 var(--mono);letter-spacing:.14em;color:#fff;background:linear-gradient(90deg,#ff5a4a,#e2412f);clip-path:polygon(0 0,100% 0,calc(100% - 10px) 100%,0 100%);padding-right:22px}
+.tk-track{flex:1;overflow:hidden;mask-image:linear-gradient(90deg,transparent,#000 3%,#000 97%,transparent)}
+.tk-move{display:inline-flex;white-space:nowrap;height:100%;align-items:center;animation:tick var(--tkd,90s) linear infinite;will-change:transform}
+.ticker:hover .tk-move,.ticker:focus-within .tk-move{animation-play-state:paused}
+.tk-move a,.tk-move span.it{display:inline-flex;align-items:center;gap:8px;padding:0 22px;color:var(--ink);text-decoration:none;font-size:13.5px;border-right:1px solid var(--line)}
+.tk-move a:hover{color:var(--acc)}
+.tk-move b{font:600 11px var(--mono);color:var(--mut);letter-spacing:.04em}
+@keyframes tick{to{transform:translateX(-50%)}}
+/* botones y formularios */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:40px;padding:0 15px;border:1px solid var(--line2);border-radius:11px;color:var(--ink);text-decoration:none;background:rgba(255,255,255,.04);font:600 14px Archivo,system-ui,sans-serif;cursor:pointer;transition:background .2s,border-color .2s,transform .15s}
+.btn:hover{background:rgba(255,255,255,.08);border-color:rgba(95,211,243,.45)}
+.btn:active{transform:translateY(1px)}
+.btn.pri{background:linear-gradient(135deg,#7ee2f8,#5fd3f3);color:#041016;border-color:transparent}
+.btn.sm{min-height:34px;padding:0 12px;font-size:13px;border-radius:9px}
+.btn[aria-pressed=true]{background:rgba(95,211,243,.16);border-color:rgba(95,211,243,.55);color:#bff1ff}
+select,input[type=search]{min-height:40px;font:14.5px Archivo,system-ui,sans-serif;background:rgba(8,19,27,.85);color:var(--ink);border:1px solid var(--line2);border-radius:11px;padding:0 12px;backdrop-filter:blur(8px)}
+select:hover,input[type=search]:hover{border-color:rgba(95,211,243,.4)}
+.view{display:none}.view.on{display:block;animation:fadein .35s ease}
+@keyframes fadein{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+/* globo */
+#v-globo.on{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(340px,1fr);height:calc(100dvh - var(--hh));min-height:560px}
+#gwrap{position:relative;overflow:hidden;background:radial-gradient(closest-side at 50% 52%,rgba(95,211,243,.09),transparent 75%)}
+#globe{position:absolute;inset:0}
+.ctl{position:absolute;left:16px;right:16px;top:14px;display:flex;gap:8px;flex-wrap:wrap;z-index:2;pointer-events:none}.ctl>*{pointer-events:auto;max-width:100%;box-shadow:0 6px 20px -8px rgba(0,0,0,.6)}
+.legend{position:absolute;left:16px;bottom:16px;z-index:2;background:var(--glass);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border:1px solid var(--line);border-radius:14px;padding:12px 14px;font-size:12.5px;max-width:340px;box-shadow:var(--sh)}
+.legend .bar{height:8px;border-radius:4px;margin:8px 0 3px}
+.legend .row{display:flex;justify-content:space-between;color:var(--mut);font-family:var(--mono);font-size:11px}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px;vertical-align:middle}
+#panel{border-left:1px solid var(--line);overflow-y:auto;background:linear-gradient(180deg,rgba(10,22,31,.92),rgba(7,16,23,.92));padding:20px 22px 40px;scrollbar-width:thin}
+.k{font:800 44px/1 Archivo,system-ui,sans-serif;font-stretch:112%;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+.lbl{color:var(--mut);font-size:13px}
+.statrow{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 0 6px}
+.stat{padding:14px;border-radius:14px;background:linear-gradient(160deg,rgba(255,90,74,.13),rgba(255,255,255,.02));border:1px solid var(--line)}
+.stat+.stat{background:linear-gradient(160deg,rgba(124,140,255,.14),rgba(255,255,255,.02))}
+.stat .k{font-size:38px}
+.rank{list-style:none;margin:12px 0 0;padding:0;counter-reset:r}
+.rank li button{all:unset;box-sizing:border-box;display:grid;grid-template-columns:2.4em minmax(0,1fr) 3.2em;gap:10px;align-items:center;width:100%;padding:8px 8px;border-radius:10px;cursor:pointer;min-height:46px;transition:background .15s}
+.rank li+li button{border-top:1px solid var(--line)}
+.rank li button:hover,.rank li button:focus-visible{background:rgba(95,211,243,.07)}
+.rank .n{font:600 12px var(--mono);color:var(--mut);text-align:center;background:rgba(255,255,255,.04);border:1px solid var(--line);border-radius:8px;padding:4px 0}
+.rank li:nth-child(-n+3) .n{color:#fff;background:linear-gradient(135deg,#ff5a4a,#c7372a);border-color:transparent}
+.rank .m{height:5px;border-radius:3px;background:rgba(255,255,255,.06);margin-top:5px;overflow:hidden}.rank .m i{display:block;height:100%;border-radius:3px}
+.rank .v{text-align:right;font-weight:700;font-variant-numeric:tabular-nums}
+.badge{display:inline-block;padding:4px 11px;border-radius:999px;font-weight:700;font-size:13px;color:#06121a}
+.cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:8px 0 16px}
+.card{background:rgba(255,255,255,.025);border:1px solid var(--line);border-radius:12px;padding:11px 12px;position:relative;transition:border-color .2s,transform .2s}
+.card:hover{border-color:var(--line2);transform:translateY(-1px)}
+.card .t{font-size:12.5px;color:var(--mut)}
+.card .val{font:800 23px/1.1 Archivo,system-ui,sans-serif;font-variant-numeric:tabular-nums;margin:5px 0 3px}
+.card .val small{font:400 12.5px Archivo,system-ui,sans-serif;color:var(--mut)}
+.card .meta{font:11px/1.4 var(--mono);color:var(--mut)}
+.card .s{position:absolute;right:11px;top:12px;box-shadow:0 0 10px currentColor}
+h2{font:800 23px/1.15 Archivo,system-ui,sans-serif;font-stretch:110%;margin:22px 0 4px;letter-spacing:-.01em}
+h3{font:700 15.5px Archivo,system-ui,sans-serif;margin:18px 0 4px}
+.fig{position:relative;min-height:240px}
+.chart{width:100%;height:100%;position:absolute;inset:0}
+.band{padding:clamp(20px,2.6vw,36px) max(2.4vw,16px)}
+.sechead{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:12px;margin-bottom:18px}
+.sechead h2{margin:4px 0 0;font-size:clamp(22px,2.4vw,30px)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,460px),1fr));gap:16px}
+.box{background:var(--bg2);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1px solid var(--line);border-radius:var(--rad);padding:18px;box-shadow:var(--sh);transition:border-color .25s}
+.box:hover{border-color:var(--line2)}
+.box>h3:first-child{margin-top:0}
+.box h3 .tag{font:600 10.5px var(--mono);letter-spacing:.08em;color:var(--acc);background:rgba(95,211,243,.1);border:1px solid rgba(95,211,243,.25);padding:3px 7px;border-radius:6px;margin-right:8px;vertical-align:2px}
+.box p{margin:2px 0 10px;color:var(--mut);font-size:13.5px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:14px;margin-bottom:16px}
+.kpi{position:relative;overflow:hidden}
+.kpi::before{content:"";position:absolute;left:0;right:0;top:0;height:3px;background:linear-gradient(90deg,var(--r),var(--a))}
+.kpi:nth-child(2)::before{background:linear-gradient(90deg,var(--acc),var(--acc2))}
+.kpi:nth-child(3)::before{background:linear-gradient(90deg,var(--a),var(--v))}
+.kpi:nth-child(4)::before{background:linear-gradient(90deg,var(--acc2),var(--acc))}
+.kpi .k{font-size:clamp(30px,3.6vw,44px);background:linear-gradient(180deg,#fff,#a9c7d1);-webkit-background-clip:text;background-clip:text;color:transparent}
+.kpi .src{font:11px var(--mono);color:var(--mut);margin-top:6px}
+.prose{max-width:80ch}
+.prose li{margin:4px 0}
+table{border-collapse:collapse;width:100%;font-size:13.5px}
+th,td{border-bottom:1px solid var(--line);padding:8px 9px;text-align:left;vertical-align:top}
+thead th{position:sticky;top:0;background:#0a1821;font-size:12.5px;color:var(--mut)}
+tbody tr{transition:background .15s}tbody tr:hover{background:rgba(95,211,243,.06)}
+td.num{text-align:right;font-variant-numeric:tabular-nums}
+.w{display:grid;grid-template-columns:minmax(0,1fr) 140px 4.5em;white-space:nowrap;gap:10px;align-items:center;margin:4px 0}
+input[type=range]{width:100%;accent-color:var(--acc);min-height:32px}
+.scroll{overflow-x:auto}
+.tablewrap{max-height:70vh;overflow:auto;border:1px solid var(--line);border-radius:var(--rad);background:var(--bg2)}
+.note{font-size:12.5px;color:var(--mut)}
+#tip{display:none}
+/* ===== Noticias: feed social ===== */
+.soc{display:grid;grid-template-columns:270px minmax(0,640px) minmax(280px,340px);gap:20px;justify-content:center;padding:18px max(2vw,14px) 30px}
+.soc-l,.soc-r{display:flex;flex-direction:column;gap:14px;position:sticky;top:calc(var(--hh) + 14px);align-self:start;max-height:calc(100dvh - var(--hh) - 28px);overflow-y:auto;scrollbar-width:thin;padding-bottom:4px}
+.scard{background:var(--bg2);border:1px solid var(--line);border-radius:var(--rad);padding:14px;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+.scard h3{margin:0 0 10px;font-size:15px;display:flex;align-items:center;justify-content:space-between;gap:8px}
+.tnav{display:flex;flex-direction:column;gap:2px}
+.tnav button{all:unset;box-sizing:border-box;display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:10px;cursor:pointer;font-weight:600;color:var(--mut);min-height:42px}
+.tnav button:hover{background:rgba(255,255,255,.05);color:var(--ink)}
+.tnav button[aria-pressed=true]{background:rgba(95,211,243,.12);color:var(--ink)}
+.tnav .ic{width:26px;height:26px;border-radius:8px;display:grid;place-items:center;font-size:13px;flex:none}
+.tnav .ct{margin-left:auto;font:600 11px var(--mono);color:var(--mut);background:rgba(255,255,255,.05);padding:2px 7px;border-radius:999px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{all:unset;box-sizing:border-box;display:inline-flex;align-items:center;gap:6px;padding:6px 11px;border-radius:999px;border:1px solid var(--line2);font:600 12.5px Archivo,system-ui,sans-serif;cursor:pointer;color:var(--mut);min-height:34px}
+.chip[aria-pressed=true]{color:var(--ink);border-color:rgba(95,211,243,.5);background:rgba(95,211,243,.1)}
+.xq{display:grid;gap:6px}
+.xq a{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:9px 11px;border-radius:10px;border:1px solid var(--line);color:var(--ink);text-decoration:none;font-size:13.5px;font-weight:600;transition:border-color .2s,background .2s}
+.xq a:hover{border-color:rgba(255,255,255,.35);background:rgba(255,255,255,.04)}
+.xq a .x{width:22px;height:22px;border-radius:6px;background:#000;border:1px solid #333;display:grid;place-items:center;font:800 12px Archivo;color:#fff;flex:none}
+.tlwrap{background:rgba(7,16,23,.75);border:1px solid var(--line);border-radius:20px;overflow:hidden;box-shadow:0 30px 60px -30px rgba(0,0,0,.8);display:flex;flex-direction:column;height:calc(100dvh - var(--hh) - 36px);min-height:520px;position:relative}
+.tlh{padding:14px 16px 0;border-bottom:1px solid var(--line);background:rgba(7,16,23,.92);backdrop-filter:blur(10px)}
+.tlh .row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.tlh h2{margin:0;font-size:21px;display:flex;align-items:center;gap:10px}
+.live-tag{font:700 10.5px var(--mono);letter-spacing:.12em;color:#fff;background:var(--r);padding:4px 8px;border-radius:6px;display:inline-flex;align-items:center;gap:6px}
+.live-tag i{width:6px;height:6px;border-radius:50%;background:#fff;animation:blink 1.2s infinite}
+@keyframes blink{50%{opacity:.2}}
+.tlh .stat2{font:11.5px var(--mono);color:var(--mut);margin-top:4px}
+.ttabs{display:flex;margin-top:10px}
+.ttabs button{all:unset;flex:1;text-align:center;padding:12px 4px;cursor:pointer;color:var(--mut);font-weight:700;font-size:14px;position:relative}
+.ttabs button:hover{background:rgba(255,255,255,.03);color:var(--ink)}
+.ttabs button[aria-selected=true]{color:var(--ink)}
+.ttabs button[aria-selected=true]::after{content:"";position:absolute;left:50%;transform:translateX(-50%);bottom:0;width:56px;height:4px;border-radius:4px;background:var(--acc)}
+.fsearch{margin:10px 0 0;display:flex;gap:8px}
+.fsearch input{flex:1;min-height:36px;border-radius:999px;padding:0 14px;font-size:14px}
+.newpill{position:absolute;left:50%;transform:translateX(-50%);top:var(--npt,150px);z-index:5;border:0;border-radius:999px;padding:9px 16px;font:700 13.5px Archivo,system-ui,sans-serif;color:#041016;background:linear-gradient(135deg,#7ee2f8,#5fd3f3);box-shadow:0 10px 26px -6px rgba(95,211,243,.7);cursor:pointer;animation:drop .35s ease}
+@keyframes drop{from{opacity:0;transform:translate(-50%,-12px)}to{opacity:1;transform:translate(-50%,0)}}
+.tl{flex:1;overflow-y:auto;scrollbar-width:thin;overscroll-behavior:contain}
+.feed{list-style:none;margin:0;padding:0}
+.post{display:grid;grid-template-columns:44px minmax(0,1fr);gap:12px;padding:14px 16px;border-bottom:1px solid var(--line);cursor:pointer;transition:background .2s}
+.post:hover{background:rgba(255,255,255,.025)}
+.post.enter{animation:enter .6s cubic-bezier(.2,.8,.2,1)}
+.post.fresh{background:linear-gradient(90deg,rgba(95,211,243,.10),transparent 70%)}
+.post.stream{animation:stream .5s ease both}
+@keyframes enter{from{opacity:0;transform:translateY(-16px);max-height:0}to{opacity:1;transform:none;max-height:900px}}
+@keyframes stream{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.av{width:44px;height:44px;border-radius:50%;overflow:hidden;display:grid;place-items:center;font:800 16px Archivo;color:#041016;position:relative}
+.av img{width:100%;height:100%;object-fit:cover;position:absolute;inset:0}
+.ph{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:14.5px;line-height:1.25}
+.ph b{font-weight:700}
+.ph .hd,.ph time{color:var(--mut);font-size:13.5px}
+.vf{width:16px;height:16px;flex:none}
+.sc{margin-left:auto;font:600 10.5px var(--mono);letter-spacing:.04em;padding:3px 7px;border-radius:6px;border:1px solid var(--line2);color:var(--mut)}
+.sc.bsky{color:#6cb6ff;border-color:rgba(32,139,254,.4);background:rgba(32,139,254,.1)}
+.sc.masto{color:#b5a3ff;border-color:rgba(140,118,255,.4);background:rgba(140,118,255,.1)}
+.sc.fact{color:#7ff0cd;border-color:rgba(34,195,154,.45);background:rgba(34,195,154,.1)}
+.ptop{font:600 11.5px var(--mono);margin-bottom:3px;display:flex;gap:8px;align-items:center}
+.ptx{margin:4px 0 0;font-size:15px;line-height:1.45;white-space:pre-line;overflow-wrap:anywhere}
+.ptitle{font-weight:700;font-size:16px;margin:4px 0 0;line-height:1.3}
+.lcard{display:block;margin-top:10px;border:1px solid var(--line2);border-radius:14px;overflow:hidden;color:var(--ink);text-decoration:none;transition:border-color .2s}
+.lcard:hover{border-color:rgba(95,211,243,.5)}
+.lcard img{display:block;width:100%;max-height:260px;object-fit:cover;background:#0c1a22}
+.lcard div{padding:9px 12px}
+.lcard .dm{font:11.5px var(--mono);color:var(--mut)}
+.lcard .lt{font-weight:600;font-size:14px;line-height:1.3;margin-top:2px}
+.pa{display:flex;gap:4px;margin-top:8px;margin-left:-8px;flex-wrap:wrap}
+.pa a,.pa button{all:unset;cursor:pointer;display:inline-flex;align-items:center;gap:6px;padding:6px 8px;border-radius:999px;color:var(--mut);font-size:13px}
+.pa a:hover,.pa button:hover{color:var(--acc);background:rgba(95,211,243,.1)}
+.pa svg{width:16px;height:16px}
+.feedend{padding:26px 16px;text-align:center;color:var(--mut);font-size:13.5px}
+.trend{list-style:none;margin:0;padding:0}
+.trend li button{all:unset;box-sizing:border-box;display:block;width:100%;padding:9px 8px;border-radius:10px;cursor:pointer}
+.trend li button:hover{background:rgba(255,255,255,.05)}
+.trend .tc{font:11px var(--mono);color:var(--mut)}
+.trend .tt{font-weight:700;font-size:15px}
+.trend .tb{height:3px;border-radius:2px;background:linear-gradient(90deg,var(--acc),var(--acc2));margin-top:5px}
+.follow{display:flex;align-items:center;gap:10px;padding:7px 0}
+.follow .av{width:36px;height:36px;font-size:13px}
+.follow .fn{font-weight:700;font-size:13.5px;line-height:1.2}
+.follow .fh{font-size:12.5px;color:var(--mut)}
+.follow a.btn{margin-left:auto;min-height:30px;padding:0 12px;font-size:12.5px;background:#eaf3f5;color:#041016;border:0;border-radius:999px}
+.offnote{margin:12px 16px;padding:10px 12px;border-radius:12px;border:1px dashed var(--line2);font-size:13px;color:var(--mut)}
+dialog#pd{border:1px solid var(--line2);border-radius:20px;background:#0a1720;color:var(--ink);padding:0;width:min(620px,94vw);max-height:88vh;box-shadow:0 40px 90px rgba(0,0,0,.7)}
+dialog#pd::backdrop{background:rgba(2,6,10,.7);backdrop-filter:blur(4px)}
+dialog#pd .dh{display:flex;justify-content:space-between;align-items:center;padding:12px 16px;border-bottom:1px solid var(--line)}
+dialog#pd .db{padding:16px;overflow:auto}
+dialog#pd .ptx{font-size:17px}
+@media(max-width:1180px){.soc{grid-template-columns:240px minmax(0,1fr)}.soc-r{grid-column:1/-1;position:static;max-height:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}}
+@media(max-width:900px){#v-globo.on{grid-template-columns:1fr;height:auto}#gwrap{height:62vh;min-height:380px}#panel{border-left:0;border-top:1px solid var(--line);overflow:visible}
+ .soc{grid-template-columns:1fr}.soc-l{position:static;max-height:none}.soc-l .scard:nth-child(n+2){display:none}.tnav{flex-direction:row;overflow-x:auto}.tnav button{white-space:nowrap}.tlwrap{height:78vh}
+ header.top{position:relative}.ticker{top:0;position:relative}.sub{display:none}}
+@media(max-width:700px){#live{grid-column:1/-1;grid-row:auto;justify-self:start}}
+@media(max-width:600px){.ctl select,.ctl input{flex:1 1 100%}#gwrap{height:72vh}.legend{font-size:12px;padding:8px;max-width:calc(100% - 32px)}.cards{grid-template-columns:1fr}.k{font-size:36px}nav.tabs a{padding:0 10px;font-size:13px}nav.tabs a span.tx{display:none}nav.tabs a[aria-current=page] span.tx{display:inline}.pill{font-size:11px}}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto;animation:none!important;transition:none!important}.tk-track{overflow-x:auto}}
+</style>
+
+</head>
+<body>
+<header class="top" id="top">
+  <div class="brand">
+    <div class="logo" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="#5fd3f3" stroke-width="1.6"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18M5 7h14M5 17h14"/><circle cx="16.5" cy="8" r="1.6" fill="#ff5a4a" stroke="none"/></svg></div>
+    <div><div class="eyebrow">Observatorio de sostenibilidad urbana</div>
+    <h1>Las 50 ciudades menos sostenibles del mundo</h1>
+    <p class="sub" id="lead">Cargando datos reales de IQAir, Yale EPI, Banco Mundial/OMS, Global Carbon Project y Energy Institute…</p></div>
+  </div>
+  <div class="hright">
+    <div id="live" class="pill" role="status"><span class="pulse" id="livedot"></span><span id="livetx">Conectando datos en vivo…</span></div>
+    <nav class="tabs" aria-label="Vistas">
+      <a href="#globo" data-v="globo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg><span class="tx">Globo</span></a>
+      <a href="#mundo" data-v="mundo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><span class="tx">Entender el mundo</span></a>
+      <a href="#paises" data-v="paises"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18M3 12h18M3 18h12"/></svg><span class="tx">Todos los países</span></a>
+      <a href="#ciudades" data-v="ciudades"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 21h18M5 21V9l5-3v15M10 21V4l9 4v13M14 10h2M14 14h2M7 12h1M7 16h1"/></svg><span class="tx">Ciudades del mundo</span></a>
+      <a href="#continentes" data-v="continentes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M7 7c2 1 2 3 4 3s2 3 0 4-1 4 1 5M15 4c-1 2 1 3 3 3"/></svg><span class="tx">Continentes</span></a>
+      <a href="#noticias" data-v="noticias"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16v12H8l-4 4z"/><path d="M8 9h8M8 12h5"/></svg><span class="tx">Noticias y X</span></a>
+      <a href="#metodologia" data-v="metodologia"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 8v.01M11 12h1v5h1"/></svg><span class="tx">Metodología</span></a>
+    </nav>
+  </div>
+</header>
+<div class="ticker" id="ticker" aria-label="Última hora"><span class="tk-lab"><span class="pulse on" style="width:7px;height:7px"></span>ÚLTIMA HORA</span><div class="tk-track"><div class="tk-move" id="tk"></div></div></div>
+
+
+<main>
+<section id="v-globo" class="view" aria-label="Globo interactivo">
+  <div id="gwrap">
+    <div id="globe" role="img" aria-label="Globo terráqueo 3D con las 50 ciudades marcadas. La lista accesible está en el panel lateral."></div>
+    <div class="ctl">
+      <label class="lbl" for="sel" style="position:absolute;left:-9999px">Colorear países por</label>
+      <select id="sel">
+        <option value="iin">Países: índice de insostenibilidad (183 países)</option>
+        <option value="ct">Continentes: índice medio ponderado</option>
+        <option value="pm25">Países: PM2.5 medio (modelo OMS/Banco Mundial)</option>
+        <option value="epi">Países: desempeño ambiental (Yale EPI 2024)</option>
+        <option value="ghg">Países: gases de efecto invernadero por habitante</option>
+        <option value="coal">Países: % de electricidad con carbón</option>
+        <option value="ren">Países: % de energía renovable</option>
+      </select>
+      <select id="cset" aria-label="Ciudades a mostrar"><option value="50">Ciudades: top 50</option><option value="all">Ciudades: las 83 analizadas</option><option value="0">Sin ciudades</option></select>
+      <select id="ccol" aria-label="Color de las ciudades"><option value="cls">Color: clasificación</option><option value="live">Color: aire en este momento</option></select>
+      <input type="search" id="q" placeholder="Buscar ciudad o país" aria-label="Buscar ciudad o país" list="dl">
+      <datalist id="dl"></datalist>
+    </div>
+    <div class="legend" id="legend"></div>
+  </div>
+  <aside id="panel" aria-live="polite"></aside>
+</section>
+
+<section id="v-mundo" class="view band" aria-label="Entender el mundo">
+  <div class="sechead"><div><div class="eyebrow">Análisis · 50 ciudades y 183 países</div><h2>Qué hace insostenible a una ciudad</h2></div><div class="pill"><span class="pulse on"></span>G9 se actualiza cada 10 min</div></div>
+  <div class="kpis" id="kpis"></div>
+  <div class="box" style="margin-bottom:16px"><h3 style="margin-top:0">G9 · El aire en este momento en las 83 ciudades <span class="lbl" id="g9t"></span></h3><p>PM2.5 de la última hora (modelo CAMS de Copernicus vía Open-Meteo). Se actualiza solo cada 10 minutos. La línea verde es la guía anual de la OMS.</p><div class="fig" style="min-height:1180px"><div class="chart" id="g9"></div></div></div>
+  <div class="grid">
+    <div class="box"><h3>G1 · Las 50 ciudades por índice de insostenibilidad</h3><p>Barra apilada: mitad contaminación + mitad sostenibilidad (0–100, más alto = peor).</p><div class="fig" style="min-height:900px"><div class="chart" id="g1"></div></div></div>
+    <div>
+      <div class="box"><h3>G2 · PM2.5 medio de las ciudades del top 50, por país</h3><p>µg/m³ en 2025. La línea verde es la guía anual de la OMS (5 µg/m³).</p><div class="fig" style="min-height:320px"><div class="chart" id="g2"></div></div></div>
+      <div class="box" style="margin-top:16px"><h3>G7 · Cómo se clasifican las 50</h3><p>Según el semáforo de la metodología.</p><div class="fig" style="min-height:240px"><div class="chart" id="g7"></div></div></div>
+      <div class="box" style="margin-top:16px"><h3>G4 · Ciudades del top 50 por país</h3><p>Asia meridional concentra la mayoría.</p><div class="fig" style="min-height:260px"><div class="chart" id="g4"></div></div></div>
+    </div>
+    <div class="box"><h3>G3 · Clima contra aire</h3><p>GEI por habitante del país (eje X) frente al PM2.5 de la ciudad (eje Y). Tamaño = población; color = clasificación.</p><div class="fig" style="min-height:360px"><div class="chart" id="g3"></div></div></div>
+    <div class="box"><h3>G8 · El mundo por regiones</h3><p>Media ponderada por población de todos los países con dato: GEI por habitante y % de energía renovable.</p><div class="fig" style="min-height:360px"><div class="chart" id="g8"></div></div></div>
+    <div class="box"><h3>G5 · Los 4 aspectos de contaminación, por país del top 50</h3><p>PM2.5 (media de sus ciudades), GEI por habitante, % electricidad con carbón y muertes por contaminación del aire.</p><div class="fig" style="min-height:640px"><div class="chart" id="g5"></div></div></div>
+    <div class="box"><h3>G6 · Los 4 aspectos de sostenibilidad, por país del top 50</h3><p>% renovables, estrés hídrico (escala logarítmica), puntaje EPI y % de población urbana con cocina limpia.</p><div class="fig" style="min-height:640px"><div class="chart" id="g6"></div></div></div>
+  </div>
+</section>
+
+<section id="v-paises" class="view band" aria-label="Todos los países">
+  <div class="eyebrow">Índice nacional · 8 indicadores</div><h2 style="margin-top:4px;font-size:clamp(22px,2.4vw,30px)">El ejercicio con todo el mundo</h2>
+  <p class="sub" id="plead"></p>
+  <div class="kpis" id="pkpis" style="margin-top:16px"></div>
+  <div class="grid">
+    <div class="box"><h3>W1 · Cómo se reparten los países</h3><p>Número de países por tramo del índice nacional (0 = mejor del mundo, 100 = peor).</p><div class="fig" style="min-height:300px"><div class="chart" id="w1"></div></div></div>
+    <div class="box"><h3>W2 · Clasificación por región</h3><p>Países sostenibles, en transición y no sostenibles en cada región del Banco Mundial.</p><div class="fig" style="min-height:300px"><div class="chart" id="w2"></div></div></div>
+    <div class="box"><h3>W3 · Los 20 peores y los 20 mejores</h3><p>Índice nacional, con su parte de contaminación y de sostenibilidad.</p><div class="fig" style="min-height:820px"><div class="chart" id="w3"></div></div></div>
+    <div class="box"><h3>W4 · Riqueza de carbono contra aire limpio</h3><p>Cada punto es un país: GEI por habitante (X) y PM2.5 medio (Y). Tamaño = población.</p><div class="fig" style="min-height:420px"><div class="chart" id="w4"></div></div>
+      <h3>W5 · Las 8 dimensiones por región</h3><p>Media ponderada por población. Rojo, ámbar y verde según el semáforo.</p><div class="fig" style="min-height:360px"><div class="chart" id="w5"></div></div></div>
+  </div>
+  <h3 style="margin-top:28px">Ranking completo de países</h3>
+  <div style="display:flex;gap:8px;flex-wrap:wrap;margin:8px 0 12px">
+    <input type="search" id="pq" placeholder="Buscar país" aria-label="Buscar país">
+    <select id="preg" aria-label="Región"><option value="">Todas las regiones</option></select>
+    <select id="pcls" aria-label="Clasificación"><option value="">Todas las clasificaciones</option><option value="ns">No sostenible</option><option value="t">En transición</option><option value="s">Sostenible</option></select>
+  </div>
+  <p class="note">Toca el encabezado de una columna para ordenar. Toca un país para verlo en el globo.</p>
+  <div class="tablewrap"><table id="ptab"></table></div>
+</section>
+
+<section id="v-ciudades" class="view band" aria-label="Ciudades del mundo">
+  <div class="sechead"><div><div class="eyebrow">11.422 centros urbanos · JRC GHS-UCDB 2024 + EDGAR 2024</div><h2>Todas las ciudades del mundo</h2></div><div class="pill"><span class="pulse on"></span>Aire en vivo al abrir cada ciudad</div></div>
+  <p class="sub" style="display:block;-webkit-line-clamp:unset" id="wclead">Cargando 11.422 ciudades…</p>
+  <div class="kpis" id="wckpis" style="margin-top:16px"></div>
+  <div class="grid">
+    <div class="box"><h3>M1 · Cómo se reparten las ciudades por continente</h3><p>Número de ciudades en cada quinto del índice urbano global (Q5 = el 20 % peor del mundo).</p><div class="fig" style="min-height:320px"><div class="chart" id="m1"></div></div></div>
+    <div class="box"><h3>M2 · Las 30 grandes ciudades peor puntuadas</h3><p>Ciudades de más de 1 millón de habitantes, con su parte de contaminación y de sostenibilidad.</p><div class="fig" style="min-height:620px"><div class="chart" id="m2"></div></div></div>
+    <div class="box"><h3>M3 · Emisiones dentro de la ciudad contra calor extremo</h3><p>Ciudades de más de 500.000 habitantes: GEI emitidos en el área urbana por habitante (EDGAR 2022) y días al año con estrés térmico fuerte (UTCI &gt; 32 °C, década 2020). Color = continente.</p><div class="fig" style="min-height:420px"><div class="chart" id="m3"></div></div></div>
+    <div class="box"><h3>M4 · De dónde salen los gases de efecto invernadero urbanos</h3><p>Reparto por sector de los GEI emitidos dentro de las ciudades de cada continente (EDGAR 2022).</p><div class="fig" style="min-height:420px"><div class="chart" id="m4"></div></div></div>
+    <div class="box"><h3>M5 · El aire ahora en las 300 ciudades más pobladas <span class="lbl" id="m5t"></span></h3><p>PM2.5 de la última hora (modelo CAMS vía Open-Meteo). Se actualiza cada 30 minutos.</p><div class="fig" style="min-height:640px"><div class="chart" id="m5"></div></div></div>
+  </div>
+  <h3 style="margin-top:28px">Buscador y ranking de las 11.391 ciudades con datos suficientes</h3>
+  <div style="display:flex;gap:8px;flex-wrap:wrap;margin:8px 0 12px">
+    <input type="search" id="wq" placeholder="Buscar ciudad o país" aria-label="Buscar ciudad o país">
+    <select id="wct" aria-label="Continente"><option value="">Todos los continentes</option></select>
+    <select id="wpop" aria-label="Población"><option value="0">Todas las poblaciones</option><option value="1e6">Más de 1 millón</option><option value="5e5">Más de 500.000</option><option value="2e5">Más de 200.000</option></select>
+    <select id="wqq" aria-label="Quinto"><option value="">Todos los quintos</option><option value="5">Q5 · 20 % peor</option><option value="4">Q4</option><option value="3">Q3</option><option value="2">Q2</option><option value="1">Q1 · 20 % mejor</option></select>
+  </div>
+  <p class="note" id="wcnote">Toca el encabezado de una columna para ordenar. Toca una ciudad para verla en el globo.</p>
+  <div class="tablewrap"><table id="wtab"></table></div>
+  <div style="margin-top:10px"><button class="btn sm" id="wmore" type="button">Ver 200 más</button></div>
+</section>
+
+<section id="v-continentes" class="view band" aria-label="Continentes">
+  <div class="sechead"><div><div class="eyebrow">Índice nacional agregado · ponderado por población</div><h2>El planeta por continentes</h2></div><div class="pill" id="ctpill"><span class="pulse on"></span>Aire en vivo por continente</div></div>
+  <p class="sub" style="display:block;-webkit-line-clamp:unset" id="ctlead"></p>
+  <div class="kpis" id="ctcards" style="margin-top:16px"></div>
+  <div class="grid">
+    <div class="box"><h3>C1 · Índice de insostenibilidad por continente</h3><p>Media de los países ponderada por población, separada en su parte de contaminación y de sostenibilidad (0–100, más alto = peor).</p><div class="fig" style="min-height:320px"><div class="chart" id="c1"></div></div></div>
+    <div class="box"><h3>C2 · Cómo se clasifican los países de cada continente</h3><p>Número de países sostenibles, en transición y no sostenibles.</p><div class="fig" style="min-height:320px"><div class="chart" id="c2"></div></div></div>
+    <div class="box"><h3>C3 · Las 8 dimensiones por continente</h3><p>Media ponderada por población. Rojo, ámbar y verde según el semáforo de la metodología.</p><div class="fig" style="min-height:340px"><div class="chart" id="c3"></div></div></div>
+    <div class="box"><h3>C4 · Dispersión dentro de cada continente</h3><p>Cada punto es un país. Muestra que dentro de un mismo continente conviven países muy distintos.</p><div class="fig" style="min-height:340px"><div class="chart" id="c4"></div></div></div>
+    <div class="box"><h3>C5 · El aire en este momento por continente <span class="lbl" id="c5t"></span></h3><p>Media del PM2.5 de la última hora en las ciudades analizadas de cada continente (modelo CAMS vía Open-Meteo). Se actualiza cada 10 minutos.</p><div class="fig" style="min-height:300px"><div class="chart" id="c5"></div></div></div>
+    <div class="box"><h3 id="ctlh">Países del continente</h3><p>Toca una tarjeta de continente para cambiar la lista. Toca un país para verlo en el globo.</p><div class="tablewrap" style="max-height:420px"><table id="cttab"></table></div></div>
+  </div>
+  <p class="note" style="margin-top:14px">Continentes según Natural Earth (Rusia cuenta en Europa; Turquía y el Cáucaso, en Asia). Mauricio, Seychelles y Santa Elena se asignan a África y Maldivas a Asia. Los países sin índice (menos de 6 de 8 indicadores) no entran en las medias.</p>
+</section>
+
+<section id="v-noticias" class="view" aria-label="Noticias y X">
+ <div class="soc">
+  <aside class="soc-l" aria-label="Filtros del feed">
+    <div class="scard"><h3>Explorar</h3><div class="tnav" id="ftopics"></div></div>
+    <div class="scard"><h3>Fuentes</h3><div class="chips" id="fsrc"></div><p class="note" style="margin:10px 0 0">Bluesky: cuentas de medios e instituciones. Mastodon: conversación pública (no verificada). Verificados: hechos contrastados con su fuente.</p></div>
+    <div class="scard"><h3>En vivo en X <span class="lbl">abre X</span></h3><div class="xq" id="xq"></div></div>
+  </aside>
+  <div class="tlwrap">
+    <div class="tlh" id="tlh">
+      <div class="row"><h2>Pulso del planeta <span class="live-tag" id="ltag"><i></i>EN DIRECTO</span></h2>
+        <button type="button" class="btn sm" id="autob" aria-pressed="true">Desplazamiento automático</button></div>
+      <div class="stat2" id="tlstat">Conectando con Bluesky y Mastodon…</div>
+      <div class="fsearch"><input type="search" id="fq" placeholder="Buscar en el feed (p. ej. COP31, carbón, sequía)" aria-label="Buscar en el feed"></div>
+      <div class="ttabs" role="tablist" id="ttabs">
+        <button role="tab" data-m="all" aria-selected="true">Para ti</button>
+        <button role="tab" data-m="live" aria-selected="false">Última hora</button>
+        <button role="tab" data-m="fact" aria-selected="false">Verificados</button>
+      </div>
+    </div>
+    <button type="button" class="newpill" id="newpill" hidden></button>
+    <div class="tl" id="tl" tabindex="0" aria-label="Publicaciones"><ol class="feed" id="feed"></ol></div>
+  </div>
+  <aside class="soc-r" aria-label="Tendencias y cuentas">
+    <div class="scard"><h3>Tendencias ahora <span class="lbl" id="trt"></span></h3><ol class="trend" id="trend"></ol></div>
+    <div class="scard"><h3>A quién seguir en X</h3><div id="xa"></div></div>
+    <div class="scard"><h3>Hilo de X incrustado</h3><p class="note" style="margin:0 0 8px">Funciona en el HTML descargado; X puede pedir iniciar sesión.</p>
+      <div style="display:flex;gap:8px;flex-wrap:wrap"><select id="xsel" aria-label="Cuenta de X" style="flex:1"></select><button class="btn sm" id="xload" type="button">Mostrar</button></div><div id="xtl" style="margin-top:12px"></div></div>
+  </aside>
+ </div>
+ <dialog id="pd" aria-label="Publicación"><div class="dh"><b>Publicación</b><button type="button" class="btn sm" id="pdx">Cerrar</button></div><div class="db" id="pdb"></div></dialog>
+</section>
+
+
+<section id="v-metodologia" class="view band prose" aria-label="Metodología y fuentes">
+  <h2>Cómo se calcula el ranking</h2>
+  <p>Partimos de las ciudades del ranking de PM2.5 2025 de IQAir (puestos 1 a 353) que tienen al menos 1 millón de habitantes según Natural Earth: <b id="nU">83</b> ciudades. A cada una le asignamos 8 indicadores, 4 de contaminación y 4 de sostenibilidad. Cada indicador se escala de 0 (mejor del grupo) a 100 (peor del grupo); el estrés hídrico se escala en logaritmo porque va de 0,2 % a 3.850 %. El <b>Índice de Insostenibilidad Urbana (IIU)</b> es la media de los dos ejes. Las 50 con IIU más alto forman el top 50.</p>
+  <p>Una ciudad entra con al menos 6 de 8 indicadores; si falta alguno, su eje se calcula con los pesos que sí tiene. No se imputa ningún valor.</p>
+  <p><b>Ejercicio con todo el mundo:</b> el mismo cálculo se aplica a cada país con al menos 6 de los 8 indicadores (<span id="nC">183</span> países). Ahí el PM2.5 es la media nacional modelada (OMS/Banco Mundial, 2023) y cada indicador se escala de 0 a 100 entre todos los países del mundo, no solo entre las ciudades contaminadas.</p>
+  <h3>Mueve los pesos y mira cómo cambian los rankings</h3>
+  <div id="weights"></div>
+  <button class="btn" id="reset" type="button">Restablecer pesos</button>
+  <h3>Semáforo</h3>
+  <div class="scroll"><table id="th"></table></div>
+  <p>Clasificación de la ciudad: <b style="color:var(--r)">No sostenible</b> si tiene 4 o más indicadores en rojo o un IIU de 50 o más; <b style="color:var(--v)">Sostenible</b> si tiene como mucho 1 en rojo y un IIU menor de 30; si no, <b style="color:var(--a)">En transición</b>.</p>
+  <h2>Índice urbano global: las 11.391 ciudades del mundo</h2>
+  <p>La base de centros urbanos del Centro Común de Investigación de la Comisión Europea (<a href="https://human-settlement.emergency.copernicus.eu/ghs_ucdb_2024.php" target="_blank" rel="noopener">GHS-UCDB R2024A</a>) delimita con imágenes de satélite las 11.422 ciudades del planeta con al menos 50.000 habitantes en 2025. Para cada una calculamos el <b>índice urbano global (IUG)</b> con 8 indicadores, 4 de contaminación y 4 de sostenibilidad, con el mismo peso:</p>
+  <ul>
+    <li><b>De la propia ciudad:</b> GEI emitidos dentro del área urbana por habitante y emisiones de PM2.5 por habitante (<a href="https://edgar.jrc.ec.europa.eu/dataset_ucdb" target="_blank" rel="noopener">EDGAR, año 2022</a>, divididas por la población de 2025); verdor medio del área construida (NDVI de Landsat, 2025); días al año con estrés térmico fuerte (UTCI &gt; 32 °C, reanálisis ERA5, década 2020).</li>
+    <li><b>Del país:</b> PM2.5 medio modelado (OMS/Banco Mundial 2023), % de electricidad con carbón, % de energía renovable y puntaje EPI de Yale.</li>
+  </ul>
+  <p>Cada indicador se convierte en percentil entre todas las ciudades (0 = mejor del mundo, 100 = peor) y el IUG es la media de los dos ejes. Las ciudades se agrupan en quintos: Q5 es el 20 % peor. Entran las que tienen al menos 6 de 8 datos; quedan fuera 31 (sobre todo de Palestina, Kosovo y territorios sin datos nacionales).</p>
+  <p><b>Lo que este índice no tiene:</b> no hay una fuente abierta con la concentración anual de PM2.5 medida en las 11.422 ciudades. Por eso el aire anual es el del país y el aire de cada ciudad se muestra en vivo (modelo CAMS vía Open-Meteo) al abrirla. La <a href="https://www.who.int/publications/m/item/who-ambient-air-quality-database-(update-jun-2026)" target="_blank" rel="noopener">base de la OMS de junio de 2026</a> tiene mediciones en 8.024 localidades y se puede sumar más adelante. Las emisiones de EDGAR son las que ocurren dentro de la mancha urbana, no las que causa el consumo de sus habitantes, y el verdor (NDVI) depende también del clima: una ciudad del desierto puntúa peor aunque cuide sus parques.</p>
+  <h2>Fuentes</h2>
+  <div class="scroll"><table id="srcs"></table></div>
+  <h2>Limitaciones</h2>
+  <ul>
+    <li><b>Qué es en tiempo real y qué no.</b> El aire de cada ciudad (Open-Meteo, cada hora), las noticias (cuentas de medios en Bluesky) y la conversación (Mastodon) se actualizan solos mientras la página está abierta. Los 8 indicadores del índice son estadísticas anuales oficiales: no cambian en tiempo real, así que el ranking solo cambia si mueves los pesos. X no se puede leer en vivo sin su API de pago.</li>
+    <li>Las conexiones en vivo funcionan al abrir el archivo HTML descargado (o publicado en una web). El visor de artefactos de Claude bloquea por seguridad las llamadas a otros sitios.</li>
+    <li>Solo el PM2.5 es un dato propio de cada ciudad. Los otros 7 indicadores son nacionales y se aplican a todas las ciudades del país, por eso ciudades del mismo país se diferencian sobre todo por su aire.</li>
+    <li>El universo parte de ciudades con monitores de IQAir. Ciudades muy contaminadas sin sensores no pueden aparecer; África está infrarrepresentada por falta de monitoreo, no por falta de contaminación.</li>
+    <li>Los años de los datos van de 2019 (mortalidad) a 2025 (PM2.5, carbón). Cada tarjeta muestra su año.</li>
+    <li>Dos ciudades con nombre ambiguo se excluyeron (Aurangabad puesto 65 y Suzhou, que existen en dos estados o provincias). Vatva se integra en Ahmedabad y Howrah/Haora se cuentan una vez.</li>
+    <li>El índice es relativo a este grupo de ciudades: "menos sostenible" significa peor puntuación aquí, no un juicio sobre sus habitantes.</li>
+  </ul>
+  <p class="note">Datos descargados el 5 de diciembre de 2026.</p>
+</section>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/globe.gl@2.46.2/dist/globe.gl.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/echarts@5.6.0/dist/echarts.min.js"></script>
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const nf=(v,d=1)=>v==null?'Sin dato':Number(v).toLocaleString('es-ES',{maximumFractionDigits:d,minimumFractionDigits:0});
+const COL={r:'#e4473a',a:'#e6a100',v:'#1fae8a'};
+const CLS={ns:['No sostenible','#e4473a'],t:['En transición','#e6a100'],s:['Sostenible','#1fae8a']};
+const SRC={
+ iq:['IQAir – 2025 World Air Quality Report (ranking de ciudades)','https://www.iqair.com/world-most-polluted-cities','Ciudad'],
+ ghg:['Our World in Data – CO₂ and GHG emissions (Global Carbon Project; Jones et al.)','https://github.com/owid/co2-data','País'],
+ en:['Our World in Data – Energy dataset (Ember; Energy Institute Statistical Review)','https://github.com/owid/energy-data','País'],
+ mort:['OMS vía Banco Mundial – SH.STA.AIRP.P5','https://data.worldbank.org/indicator/SH.STA.AIRP.P5','País'],
+ wat:['FAO AQUASTAT (ODS 6.4.2) vía Banco Mundial – ER.H2O.FWST.ZS','https://data.worldbank.org/indicator/ER.H2O.FWST.ZS','País'],
+ epi:['Yale Environmental Performance Index 2024','https://epi.yale.edu/measure/2024/EPI','País'],
+ cook:['OMS vía Banco Mundial – EG.CFT.ACCS.UR.ZS','https://data.worldbank.org/indicator/EG.CFT.ACCS.UR.ZS','País'],
+ pmw:['OMS/Banco Mundial – PM2.5 medio anual modelado, EN.ATM.PM25.MC.M3','https://data.worldbank.org/indicator/EN.ATM.PM25.MC.M3','País'],
+ om:['Open-Meteo Air Quality API (modelo CAMS de Copernicus), cada hora','https://open-meteo.com/en/docs/air-quality-api','Ciudad'],
+ gd:['Bluesky – publicaciones públicas de medios e instituciones (API abierta), cada 5 minutos','https://docs.bsky.app/docs/api/app-bsky-feed-get-author-feed','Medios'],
+ ms:['Mastodon – etiquetas públicas','https://mastodon.social/tags/cambioclimatico','Redes'],
+ ne:['Natural Earth – Populated Places y Admin 0 (población y coordenadas)','https://www.naturalearthdata.com/','Ciudad'],
+ uc:['JRC – GHS Urban Centre Database R2024A (temas General, Verdor y Clima, v1.2)','https://human-settlement.emergency.copernicus.eu/ghs_ucdb_2024.php','Ciudad'],
+ ed:['JRC – EDGAR global emissions in urban areas v2024 (CO₂, GEI, NOx y PM2.5 por centro urbano)','https://edgar.jrc.ec.europa.eu/dataset_ucdb','Ciudad'],
+ who:['OMS – Guías mundiales de calidad del aire 2021','https://www.who.int/publications/i/item/9789240034228','Referencia']};
+const IND=[
+ {k:'pm25',ax:'A',t:'Partículas finas PM2.5',u:'µg/m³',w:.20,hb:0,src:'iq',th:[5,35],why:'Media anual. Guía OMS: 5 µg/m³.'},
+ {k:'ghg',ax:'A',t:'Gases de efecto invernadero',u:'t CO₂e/hab',w:.10,hb:0,src:'ghg',th:[3,7],why:'Incluye uso del suelo.'},
+ {k:'coal',ax:'A',t:'Electricidad con carbón',u:'%',w:.10,hb:0,src:'en',th:[10,40],why:'Parte de la electricidad generada con carbón.'},
+ {k:'mort',ax:'A',t:'Muertes por aire contaminado',u:'por 100.000',w:.10,hb:0,src:'mort',th:[25,75],why:'Tasa estandarizada por edad (aire exterior y doméstico).'},
+ {k:'ren',ax:'B',t:'Energía renovable',u:'% energía',w:.125,hb:1,src:'en',th:[30,10],why:'Parte renovable de la energía primaria.'},
+ {k:'water',ax:'B',t:'Estrés hídrico',u:'% extraído',w:.125,hb:0,src:'wat',th:[25,75],why:'Agua dulce extraída sobre recursos disponibles (ODS 6.4.2).'},
+ {k:'epi',ax:'B',t:'Desempeño ambiental (EPI)',u:'de 100',w:.125,hb:1,src:'epi',th:[55,40],why:'Índice de Yale de 58 indicadores.'},
+ {k:'cook',ax:'B',t:'Cocina limpia urbana',u:'% población',w:.125,hb:1,src:'cook',th:[95,70],why:'Acceso a combustibles y tecnologías limpias para cocinar.'}];
+const W0=Object.fromEntries(IND.map(i=>[i.k,i.w]));let W={...W0};
+let D,ALL=[],TOP=[],GEO,globe,sel=null,charts={};
+const lead=$('#lead');
+
+function rank(){
+  for(const c of ALL){
+    const sub=ax=>{let s=0,w=0;for(const i of IND){if(i.ax===ax&&c.n[i.k]!=null){s+=c.n[i.k]*W[i.k];w+=W[i.k]}}return w?s/w:0};
+    c.sa=sub('A');c.sb=sub('B');c.iiu=(c.sa+c.sb)/2;
+    c.cls=(c.rojos>=4||c.iiu>=50)?'ns':(c.rojos<=1&&c.iiu<30?'s':'t');
+  }
+  ALL.sort((a,b)=>b.iiu-a.iiu);ALL.forEach((c,i)=>c.pos=i+1);TOP=ALL.slice(0,50);
+  CTRY=[];
+  for(const [iso,c] of Object.entries(D.countries)){if(!c.nn)continue;c.iso=iso;
+    const sub=ax=>{let s=0,w=0;for(const i of IND){if(i.ax===ax&&c.nn[i.k]!=null){s+=c.nn[i.k]*W[i.k];w+=W[i.k]}}return w?s/w:0};
+    c.sa=sub('A');c.sb=sub('B');c.iin=(c.sa+c.sb)/2;c.cls=(c.rojos>=4||c.iin>=50)?'ns':(c.rojos<=1&&c.iin<30?'s':'t');CTRY.push(c)}
+  CTRY.sort((a,b)=>b.iin-a.iin);CTRY.forEach((c,i)=>c.pos=i+1);
+}
+let CTRY=[];const cname=c=>c.es||c.n||c.iso;
+function shownCities(){const v=$('#cset').value;return v==='all'?ALL:v==='0'?[]:v[0]==='w'?wcShown(v):TOP}
+
+const SCALE={iin:{min:5,max:60,u:'de 100',lab:'Índice de insostenibilidad nacional (más alto = peor)'},ct:{min:5,max:60,u:'de 100',lab:'Índice medio del continente, ponderado por población'},pm25:{min:5,max:60,u:'µg/m³',lab:'PM2.5 medio anual, 2023 (modelo)'},epi:{min:25,max:75,inv:1,u:'puntos',lab:'Yale EPI 2024 (más alto = mejor)'},ghg:{min:0,max:20,u:'t CO₂e/hab',lab:'GEI por habitante, 2024'},coal:{min:0,max:90,u:'%',lab:'Electricidad con carbón, 2024–2025'},ren:{min:0,max:60,inv:1,u:'%',lab:'Energía renovable, 2024 (más alto = mejor)'}};
+const ramp=['#1fae8a','#8fbf5a','#e6a100','#e9762b','#e4473a'];
+function colFor(k,v){if(v==null)return '#2a3b44';const s=SCALE[k];let t=(v-s.min)/(s.max-s.min);t=Math.max(0,Math.min(1,t));if(s.inv)t=1-t;const i=Math.min(3,Math.floor(t*4)),f=t*4-i;return mix(ramp[i],ramp[i+1],f)}
+function mix(a,b,f){const p=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));const x=p(a),y=p(b);return '#'+x.map((v,i)=>Math.round(v+(y[i]-v)*f).toString(16).padStart(2,'0')).join('')}
+function legend(){const k=$('#sel').value,s=SCALE[k];const stops=s.inv?[...ramp].reverse():ramp;
+  $('#legend').innerHTML=`<b>${esc(s.lab)}</b><div class="bar" style="background:linear-gradient(90deg,${stops.join(',')})"></div><div class="row"><span>${nf(s.min,0)}</span><span>${nf(s.max,0)}+ ${esc(s.u)}</span></div>${($('#cset').value||'')[0]==='w'?`<div style="margin-top:8px">Ciudades por quinto del IUG: ${QC.map((c,i)=>`<span class="dot" style="background:${c};margin-left:${i?6:0}px"></span>Q${i+1}`).join('')} · altura = IUG</div>`:`<div style="margin-top:8px"><span class="dot" style="background:#e4473a"></span>No sostenible <span class="dot" style="background:#e6a100;margin-left:8px"></span>En transición · altura = IIU</div>`}`}
+
+function initGlobe(){
+  const el=$('#globe');
+  try{globe=new Globe(el,{animateIn:true})}catch(e){globe=Globe()(el)}
+  globe.backgroundColor('rgba(0,0,0,0)').showAtmosphere(true).atmosphereColor('#5fd3f3').atmosphereAltitude(0.18)
+    .showGraticules(true);
+  const m=globe.globeMaterial();m.color&&m.color.set('#0b2a3a');
+  globe.polygonsData(GEO.features).polygonAltitude(0.006).polygonSideColor(()=>'rgba(0,0,0,0.25)').polygonStrokeColor(()=>'#07131a')
+    .polygonLabel(f=>{const c=D.countries[f.properties.iso]||{};const k=$('#sel').value;return `<div style="background:#07131a;padding:6px 8px;border:1px solid #1f3743;border-radius:6px"><b>${esc(f.properties.n)}</b>${c.pos?` · puesto ${c.pos} de ${CTRY.length}`:''}<br>${esc(SCALE[k].lab)}${k==='ct'&&CT[c.ct]?' ('+esc(CT[c.ct][0])+')':''}: ${nf(gv(k,c))}</div>`})
+    .onPolygonClick(f=>{showCountry(f.properties.iso);if(matchMedia('(max-width:900px)').matches)$('#panel').scrollIntoView({behavior:'smooth'})});
+  globe.pointsData(shownCities()).pointLat('lat').pointLng('lon').pointRadius(0.28).pointResolution(8)
+    .pointAltitude(c=>c.w?Math.max(.01,c.iug/100*0.22):c.iiu/100*0.35).pointColor(c=>c.w?($('#ccol').value==='live'&&WAIR[c.id]!=null?aqiCol(WAIR[c.id]):QC[c.q-1]):$('#ccol').value==='live'&&LIVE.air[c.city]?aqiCol(LIVE.air[c.city].pm):CLS[c.cls][1])
+    .pointLabel(c=>c.w?`<div style="background:#07131a;padding:6px 8px;border:1px solid #1f3743;border-radius:6px"><b>#${c.rk} de ${nf(WC.length,0)} · ${esc(c.n)}</b>, ${esc(c.cn)}<br>IUG ${nf(c.iug)} · Q${c.q} · ${nf(c.pop/1e6,2)} M hab.</div>`:`<div style="background:#07131a;padding:6px 8px;border:1px solid #1f3743;border-radius:6px"><b>#${c.pos} de ${ALL.length} · ${esc(c.es)}</b>, ${esc(c.ces)}<br>IIU ${nf(c.iiu)} · PM2.5 ${nf(c.ind.pm25[1])} µg/m³</div>`)
+    .onPointClick(c=>{c.w?showWorldCity(c):showCity(c);if(matchMedia('(max-width:900px)').matches)$('#panel').scrollIntoView({behavior:'smooth'})});
+  globe.ringsData(TOP.slice(0,10)).ringLat('lat').ringLng('lon').ringColor(()=>t=>`rgba(228,71,58,${1-t})`).ringMaxRadius(4).ringPropagationSpeed(1.5).ringRepeatPeriod(1400);
+  const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  globe.controls().autoRotate=!reduce;globe.controls().autoRotateSpeed=0.35;
+  el.addEventListener('pointerdown',()=>{globe.controls().autoRotate=false});
+  globe.pointOfView({lat:24,lng:78,altitude:2.2},0);
+  colorGlobe();
+  const ro=new ResizeObserver(()=>globe.width(el.clientWidth).height(el.clientHeight));ro.observe(el);
+}
+const gv=(k,c)=>k==='ct'?(c&&c.ct&&CT[c.ct]?cwavg(c.ct,'iin'):null):(c||{})[k];
+function colorGlobe(){const k=$('#sel').value;globe.polygonCapColor(f=>colFor(k,gv(k,D.countries[f.properties.iso])));legend()}
+
+function home(){
+  sel=null;const n=TOP.filter(c=>c.cls==='ns').length;
+  $('#panel').innerHTML=`<p class="eyebrow" style="margin:0">Ranking en directo · IIU 0–100</p><h2 style="margin:6px 0 0">Las 50 ciudades</h2>
+  <div class="statrow"><div class="stat"><div class="k">${n}</div><div class="lbl">de 50 son "no sostenibles"</div></div><div class="stat"><div class="k">${TOP.filter(c=>c.iso3==='IND').length}</div><div class="lbl">están en India</div></div></div>
+  <p class="note">Toca una ciudad del globo o de la lista. Barra = IIU.</p>
+  <ol class="rank">${TOP.map(c=>`<li><button type="button" data-id="${c.pos}"><span class="n">${c.pos}</span><span><span>${esc(c.es)}</span> <span class="lbl">${esc(c.ces)}</span><span class="m"><i style="width:${c.iiu}%;background:${CLS[c.cls][1]}"></i></span></span><span class="v">${nf(c.iiu)}</span></button></li>`).join('')}</ol>`;
+  $('#panel').querySelectorAll('.rank button').forEach(b=>b.onclick=()=>showCity(TOP[+b.dataset.id-1]));
+}
+function card(i,c){const v=c.ind[i.k];const st=c.st[i.k];const s=SRC[i.src];
+  return `<div class="card"><span class="s dot" style="background:${st?COL[st]:'#555'}" title="${st==='r'?'Rojo':st==='a'?'Ámbar':'Verde'}"></span><div class="t">${esc(i.t)}</div>
+  <div class="val">${v?nf(v[1]):'Sin dato'} <small>${v?esc(i.u):''}</small></div>
+  <div class="meta">${v?v[0]:''} · ${esc(s[2]==='Ciudad'?'dato de la ciudad':'dato nacional')} · <a href="${s[1]}" target="_blank" rel="noopener" title="${esc(s[0])}">fuente</a></div></div>`}
+function gauge(v,col){const a=Math.PI*(1-v/100),x=60+50*Math.cos(a),y=60-50*Math.sin(a);
+  return `<svg viewBox="0 0 120 68" width="150" height="85" aria-hidden="true"><path d="M10 60 A50 50 0 0 1 110 60" fill="none" stroke="#1f3743" stroke-width="10" stroke-linecap="round"/><path d="M10 60 A50 50 0 0 1 ${x.toFixed(1)} ${y.toFixed(1)}" fill="none" stroke="${col}" stroke-width="10" stroke-linecap="round"/></svg>`}
+function showCity(c){
+  sel=c;globe&&globe.pointOfView({lat:c.lat,lng:c.lon,altitude:1.3},1000);globe&&(globe.controls().autoRotate=false);
+  const [cl,cc]=CLS[c.cls];const x=(c.ind.pm25[1]/5);
+  $('#panel').innerHTML=`<button class="btn" id="back" type="button">← Ver las 50</button>
+  <p class="lbl" style="margin-top:14px">Puesto ${c.pos} de ${c.pos<=50?'50':ALL.length+' ciudades analizadas'} · ${esc(c.ces)} · ${nf(c.pop/1e6,1)} millones de hab.</p>
+  <h2 style="margin-top:2px;font-size:32px">${esc(c.es)}</h2>
+  <div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap">${gauge(c.iiu,cc)}<div><div class="k">${nf(c.iiu)}</div><div class="lbl">IIU de 100</div><span class="badge" style="background:${cc}">${cl}</span></div></div>
+  <p>Su aire tiene <b>${nf(x,0)} veces</b> la guía de PM2.5 de la OMS. ${c.rojos} de sus ${c.cov} indicadores están en rojo.</p>
+  <h3>Cuánto contamina <span class="lbl">· subíndice ${nf(c.sa)}</span></h3><div class="cards">${IND.filter(i=>i.ax==='A').map(i=>card(i,c)).join('')}</div>
+  <h3>Qué tan sostenible es <span class="lbl">· subíndice ${nf(c.sb)}</span></h3><div class="cards">${IND.filter(i=>i.ax==='B').map(i=>card(i,c)).join('')}</div>
+  <h3>Perfil frente a la mediana del grupo</h3><p class="note">0 = mejor del grupo, 100 = peor.</p><div class="fig" style="min-height:280px"><div class="chart" id="radar"></div></div>
+  <div class="box" id="cityLive" style="margin:10px 0"></div>
+  <h3>PM2.5 comparado</h3><div class="fig" style="min-height:180px"><div class="chart" id="cmp"></div></div>
+  <p><a class="btn" href="${xs(`("${c.city}" OR "${c.es}") (pollution OR contaminación OR "air quality" OR AQI)`)}" target="_blank" rel="noopener">Ver publicaciones sobre ${esc(c.es)} en X</a></p>
+  <p class="note">Fuentes: ${[...new Set(IND.map(i=>i.src)),'ne'].map(s=>`<a href="${SRC[s][1]}" target="_blank" rel="noopener">${esc(SRC[s][0])}</a>`).join(' · ')}</p>`;
+  $('#back').onclick=home;
+  const med=k=>{const a=ALL.map(z=>z.n[k]).filter(v=>v!=null).sort((p,q)=>p-q);return a[Math.floor(a.length/2)]};
+  mk('radar',{radar:{indicator:IND.map(i=>({name:i.t.replace(' por ','\npor ').replace('Gases de efecto invernadero','GEI'),max:100})),axisName:{color:'#93aab3',fontSize:11},splitLine:{lineStyle:{color:'#1f3743'}},splitArea:{show:false},axisLine:{lineStyle:{color:'#1f3743'}},radius:'62%'},
+    legend:{bottom:0,textStyle:{color:'#93aab3'}},series:[{type:'radar',data:[{name:c.es,value:IND.map(i=>c.n[i.k]??0),areaStyle:{opacity:.25},lineStyle:{color:cc},itemStyle:{color:cc}},{name:'Mediana del grupo',value:IND.map(i=>med(i.k)),lineStyle:{color:'#5fd3f3',type:'dashed'},itemStyle:{color:'#5fd3f3'}}]}]});
+  const reg=TOP.filter(z=>z.iso3===c.iso3),avg=a=>a.reduce((s,z)=>s+z.ind.pm25[1],0)/a.length;
+  const rows=[['Guía OMS',5,'#1fae8a'],['Media del top 50',avg(TOP),'#5fd3f3'],[`Media de ${c.ces} en el top 50`,avg(reg),'#93aab3'],[c.es,c.ind.pm25[1],cc]];
+  mk('cmp',{grid:{left:8,right:40,top:6,bottom:6,containLabel:true},xAxis:{type:'value',axisLabel:{color:'#93aab3'},splitLine:{lineStyle:{color:'#1f3743'}}},yAxis:{type:'category',data:rows.map(r=>r[0]),axisLabel:{color:'#e8f0f2'}},
+    series:[{type:'bar',data:rows.map(r=>({value:+r[1].toFixed(1),itemStyle:{color:r[2]}})),label:{show:true,position:'right',color:'#e8f0f2',formatter:p=>nf(p.value)}}],tooltip:{}});
+  cityLive(c);
+  if(location.hash!=='#globo')history.replaceState(null,'','#globo');
+}
+function showCountry(iso){
+  const c=D.countries[iso]||{};const geo=GEO.features.find(f=>f.properties.iso===iso);const name=c.es||(geo&&geo.properties.n)||c.n||iso;
+  const cities=ALL.filter(z=>z.iso3===iso);globe&&c.iso&&geo&&(globe.controls().autoRotate=false);
+  const fake={ind:{},st:c.st||{}};IND.forEach(i=>{if(c[i.k]!=null)fake.ind[i.k]=[c[i.k+'_y']||'',c[i.k]]});
+  const cardC=i=>card(i,fake).replace(i.k==='pm25'?'dato de la ciudad':'@@','dato nacional (modelo)').replace(i.k==='pm25'?SRC.iq[1]:'@@',SRC.pmw[1]);
+  const cl=c.cls?CLS[c.cls]:null;
+  $('#panel').innerHTML=`<button class="btn" id="back" type="button">← Ver las 50</button>
+  <p class="lbl" style="margin-top:14px">${c.pos?`Puesto ${c.pos} de ${CTRY.length} países`:'Sin datos suficientes para el índice'}${c.pop?` · ${nf(c.pop/1e6,1)} millones de hab.`:''}</p>
+  <h2 style="margin-top:2px;font-size:30px">${esc(name)}</h2>
+  ${cl?`<div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap">${gauge(c.iin,cl[1])}<div><div class="k">${nf(c.iin)}</div><div class="lbl">índice nacional de 100</div><span class="badge" style="background:${cl[1]}">${cl[0]}</span></div></div>
+  <p>${c.rojos} de sus ${c.cov} indicadores están en rojo.${c.pmiq!=null?` PM2.5 medido por IQAir en 2025: <b>${nf(c.pmiq)} µg/m³</b>.`:''}${c.epi_rk?` Puesto ${c.epi_rk} de 180 en el EPI de Yale.`:''}</p>
+  <h3>Cuánto contamina <span class="lbl">· subíndice ${nf(c.sa)}</span></h3><div class="cards">${IND.filter(i=>i.ax==='A').map(cardC).join('')}</div>
+  <h3>Qué tan sostenible es <span class="lbl">· subíndice ${nf(c.sb)}</span></h3><div class="cards">${IND.filter(i=>i.ax==='B').map(cardC).join('')}</div>`:'<p>Este país no tiene al menos 6 de los 8 indicadores, así que no entra en el índice.</p>'}
+  <p><a class="btn" href="${xs(`"${name}" (sostenibilidad OR clima OR contaminación OR "medio ambiente")`)}" target="_blank" rel="noopener">Noticias de ${esc(name)} en X</a></p>
+  <h3>${cities.length?`${cities.length} ciudad${cities.length>1?'es':''} entre las 83 analizadas`:'Sin ciudades entre las 83 analizadas'}</h3>
+  <ol class="rank">${cities.map(z=>`<li><button type="button" data-id="${z.pos}"><span class="n">${z.pos}</span><span>${esc(z.es)}<span class="m"><i style="width:${z.iiu}%;background:${CLS[z.cls][1]}"></i></span></span><span class="v">${nf(z.iiu)}</span></button></li>`).join('')}</ol>`;
+  $('#back').onclick=home;$('#panel').querySelectorAll('.rank button').forEach(b=>b.onclick=()=>showCity(ALL[+b.dataset.id-1]));
+}
+
+const RG={'South Asia':'Asia meridional','East Asia & Pacific':'Asia oriental y Pacífico','Europe & Central Asia':'Europa y Asia central','Middle East & North Africa':'O. Medio y N. África','Sub-Saharan Africa':'África subsahariana','Latin America & Caribbean':'América Latina y Caribe','North America':'América del Norte'};
+let psort={k:'pos',d:1},paisesDirty=true;
+function paises(){
+  const N=CTRY.length,cnt=k=>CTRY.filter(c=>c.cls===k).length;
+  $('#plead').textContent=`Aplicamos los mismos 8 indicadores y los mismos pesos a ${N} países con datos suficientes. Para comparar países, el PM2.5 es la media nacional modelada por la OMS y el Banco Mundial (2023), porque IQAir solo mide en 143 países.`;
+  const best=CTRY[N-1],worst=CTRY[0];
+  $('#pkpis').innerHTML=[[String(cnt('ns')),`de ${N} países son "no sostenibles"`,'Este índice'],[cname(worst),`es el país peor puntuado (${nf(worst.iin)})`,'Este índice'],[cname(best),`es el mejor puntuado (${nf(best.iin)})`,'Este índice'],[String(CTRY.filter(c=>c.st.pm25==='v').length),`de ${N} países tienen un PM2.5 medio dentro de la guía de la OMS`,'OMS/Banco Mundial 2023']]
+    .map(k=>`<div class="box kpi"><div class="k" style="font-size:clamp(26px,3vw,40px)">${esc(k[0])}</div><div>${esc(k[1])}</div><div class="src">${esc(k[2])}</div></div>`).join('');
+  const bins=Array.from({length:14},(_,i)=>i*5);
+  mk('w1',{grid:{left:8,right:16,top:28,bottom:8,containLabel:true},legend:{top:0,textStyle:{color:'#93aab3'}},tooltip:{trigger:'axis'},xAxis:{type:'category',data:bins.map(b=>`${b}–${b+5}`),...ax,axisLabel:{color:'#93aab3',fontSize:10}},yAxis:{type:'value',minInterval:1,...ax},
+    series:['s','t','ns'].map(k=>({name:CLS[k][0],type:'bar',stack:'h',itemStyle:{color:CLS[k][1]},data:bins.map(b=>CTRY.filter(c=>c.cls===k&&c.iin>=b&&c.iin<b+5).length)}))});
+  const regs=Object.keys(RG);
+  mk('w2',{grid:{left:8,right:16,top:28,bottom:8,containLabel:true},legend:{top:0,textStyle:{color:'#93aab3'}},tooltip:{trigger:'axis',axisPointer:{type:'shadow'}},xAxis:{type:'value',...ax},yAxis:{type:'category',inverse:true,data:regs.map(r=>RG[r]),axisLabel:{color:'#e8f0f2'}},
+    series:['ns','t','s'].map(k=>({name:CLS[k][0],type:'bar',stack:'r',itemStyle:{color:CLS[k][1]},label:{show:true,color:'#07131a',formatter:p=>p.value||''},data:regs.map(r=>CTRY.filter(c=>c.reg===r&&c.cls===k).length)}))});
+  const sel=[...CTRY.slice(0,20),...CTRY.slice(-20)].reverse();
+  mk('w3',{grid:{left:8,right:16,top:28,bottom:8,containLabel:true},legend:{top:0,textStyle:{color:'#93aab3'}},tooltip:{trigger:'axis',axisPointer:{type:'shadow'}},xAxis:{type:'value',max:100,...ax},yAxis:{type:'category',data:sel.map(c=>`${c.pos}. ${cname(c)}`),axisLabel:{color:'#e8f0f2',fontSize:10}},
+    series:[{name:'Contaminación',type:'bar',stack:'s',data:sel.map(c=>+(c.sa/2).toFixed(1)),itemStyle:{color:'#e4473a'}},{name:'Sostenibilidad',type:'bar',stack:'s',data:sel.map(c=>+(c.sb/2).toFixed(1)),itemStyle:{color:'#e6a100'},markLine:{symbol:'none',silent:true,data:[{yAxis:19.5}],lineStyle:{color:'#93aab3',type:'dashed'},label:{formatter:'…',color:'#93aab3'}}}]});
+  mk('w4',{grid:{left:8,right:44,top:34,bottom:44,containLabel:true},legend:{bottom:0,textStyle:{color:'#93aab3'}},tooltip:{formatter:p=>`${esc(p.data[3])}<br>GEI ${nf(p.data[0])} t/hab · PM2.5 ${nf(p.data[1])}`},
+    xAxis:{type:'log',min:0.5,name:'t CO₂e/hab (escala log)',nameLocation:'middle',nameGap:26,nameTextStyle:{color:'#93aab3'},...ax},yAxis:{type:'value',name:'PM2.5 µg/m³',nameTextStyle:{color:'#93aab3'},...ax},
+    series:['ns','t','s'].map(k=>({name:CLS[k][0],type:'scatter',itemStyle:{color:CLS[k][1],opacity:.75},symbolSize:d=>5+Math.sqrt(d[2])/1400,data:CTRY.filter(c=>c.cls===k&&c.ghg>0&&c.pm25!=null).map(c=>[c.ghg,c.pm25,c.pop||1e6,cname(c)])})).concat([{type:'scatter',data:[],markLine:{symbol:'none',silent:true,data:[{yAxis:5}],lineStyle:{color:'#1fae8a'},label:{formatter:'OMS 5',color:'#1fae8a'}}}])});
+  const wavg=(r,k)=>{let s=0,w=0;for(const c of Object.values(D.countries)){if(c.reg===r&&c[k]!=null&&c.pop){s+=c[k]*c.pop;w+=c.pop}}return w?s/w:null};
+  const stc=(i,v)=>v==null?'#2a3b44':COL[i.hb?(v>=i.th[0]?'v':v>=i.th[1]?'a':'r'):(v<=i.th[0]?'v':v<=i.th[1]?'a':'r')];
+  const hm=[];regs.forEach((r,y)=>IND.forEach((i,x)=>{const v=wavg(r,i.k);hm.push({value:[x,y,v==null?'–':+v.toFixed(1)],itemStyle:{color:stc(i,v)}})}));
+  mk('w5',{grid:{left:8,right:8,top:8,bottom:8,containLabel:true},tooltip:{formatter:p=>`${esc(RG[regs[p.value[1]]])}<br>${esc(IND[p.value[0]].t)}: ${nf(p.value[2])} ${esc(IND[p.value[0]].u)}`},
+    xAxis:{type:'category',data:IND.map(i=>i.t.replace('Gases de efecto invernadero','GEI').replace('Muertes por aire contaminado','Muertes aire').replace('Desempeño ambiental (EPI)','EPI').replace('Partículas finas ','').replace('Electricidad con carbón','Carbón').replace('Energía renovable','Renovables').replace('Cocina limpia urbana','Cocina limpia')),axisLabel:{color:'#e8f0f2',fontSize:10,interval:0,rotate:30},axisLine:{show:false}},
+    yAxis:{type:'category',inverse:true,data:regs.map(r=>RG[r]),axisLabel:{color:'#e8f0f2',fontSize:11},axisLine:{show:false}},
+    series:[{type:'heatmap',data:hm,label:{show:true,color:'#07131a',fontWeight:600,formatter:p=>typeof p.value[2]==='number'?nf(p.value[2],p.value[2]>=100?0:1):'–'},itemStyle:{borderColor:'#0d1f28',borderWidth:3}}]});
+  const pr=$('#preg');if(pr.options.length<2)pr.innerHTML+=regs.map(r=>`<option value="${esc(r)}">${esc(RG[r])}</option>`).join('');
+  table();
+}
+const CT={Asia:['Asia','#ff5a4a'],Africa:['África','#f2b01e'],Europe:['Europa','#5fd3f3'],'North America':['América del Norte','#7c8cff'],'South America':['América del Sur','#22c39a'],Oceania:['Oceanía','#b48cff']};
+let ctSel='Asia',contDirty=true;
+function cwavg(ct,k){let s=0,w=0;for(const c of Object.values(D.countries)){if(c.ct===ct&&c[k]!=null&&c.pop&&(k!=='iin'&&k!=='sa'&&k!=='sb'||c.cls)){s+=c[k]*c.pop;w+=c.pop}}return w?s/w:null}
+function continentes(){const cts=Object.keys(CT);
+  const ctry=ct=>CTRY.filter(c=>c.ct===ct);
+  const pop=ct=>Object.values(D.countries).filter(c=>c.ct===ct&&c.pop).reduce((s,c)=>s+c.pop,0);
+  const rows=cts.map(ct=>({ct,iin:cwavg(ct,'iin'),sa:cwavg(ct,'sa'),sb:cwavg(ct,'sb'),n:ctry(ct).length,ns:ctry(ct).filter(c=>c.cls==='ns').length,pop:pop(ct),worst:ctry(ct)[0],best:ctry(ct).slice(-1)[0]}));
+  const ord=[...rows].sort((a,b)=>b.iin-a.iin);
+  $('#ctlead').textContent=`Agregamos el índice nacional de ${CTRY.length} países en 6 continentes. ${CT[ord[0].ct][0]} tiene el índice medio más alto (${nf(ord[0].iin)}) y ${CT[ord[ord.length-1].ct][0]} el más bajo (${nf(ord[ord.length-1].iin)}). Cada media pesa a los países por su población, así que un país grande cuenta más.`;
+  $('#ctcards').innerHTML=ord.map(r=>`<button type="button" class="box kpi ctc" data-ct="${esc(r.ct)}" aria-pressed="${r.ct===ctSel}" style="all:unset;box-sizing:border-box;cursor:pointer;display:block;position:relative;overflow:hidden;background:var(--bg2);border:1px solid ${r.ct===ctSel?CT[r.ct][1]:'var(--line)'};border-radius:var(--rad);padding:18px"><span style="position:absolute;left:0;right:0;top:0;height:3px;background:${CT[r.ct][1]}"></span><div class="eyebrow" style="color:${CT[r.ct][1]}">${esc(CT[r.ct][0])}</div><div class="k" style="font-size:clamp(28px,3vw,40px);margin-top:6px">${nf(r.iin)}</div><div class="lbl">índice medio de 100 · ${nf(r.pop/1e6,0)} M hab.</div><div style="margin-top:8px;font-size:13.5px"><b style="color:var(--r)">${r.ns}</b> de ${r.n} países no sostenibles</div>${WC.length?`<div class="lbl" style="margin-top:4px">${nf(WC.filter(c=>c.ct===r.ct).length,0)} ciudades · ${nf(WC.filter(c=>c.ct===r.ct&&c.q===5).length/Math.max(1,WC.filter(c=>c.ct===r.ct).length)*100,0)} % en el 20 % peor del mundo</div>`:''}<div class="lbl" style="margin-top:4px">Peor: ${esc(cname(r.worst))} (${nf(r.worst.iin)}) · Mejor: ${esc(cname(r.best))} (${nf(r.best.iin)})</div></button>`).join('');
+  $('#ctcards').querySelectorAll('.ctc').forEach(b=>b.onclick=()=>{ctSel=b.dataset.ct;continentes()});
+  const names=ord.map(r=>CT[r.ct][0]);
+  mk('c1',{grid:{left:8,right:30,top:28,bottom:8,containLabel:true},legend:{top:0,textStyle:{color:'#93aab3'}},tooltip:{trigger:'axis',axisPointer:{type:'shadow'}},xAxis:{type:'value',max:60,...ax},yAxis:{type:'category',inverse:true,data:names,axisLabel:{color:'#e8f0f2'}},
+    series:[{name:'Contaminación',type:'bar',stack:'s',data:ord.map(r=>+(r.sa/2).toFixed(1)),itemStyle:{color:'#ff5a4a'}},{name:'Sostenibilidad',type:'bar',stack:'s',data:ord.map(r=>+(r.sb/2).toFixed(1)),itemStyle:{color:'#f2b01e',borderRadius:[0,6,6,0]},label:{show:true,position:'right',color:'#eaf3f5',fontWeight:700,formatter:p=>nf(ord[p.dataIndex].iin)}}]});
+  mk('c2',{grid:{left:8,right:16,top:28,bottom:8,containLabel:true},legend:{top:0,textStyle:{color:'#93aab3'}},tooltip:{trigger:'axis',axisPointer:{type:'shadow'}},xAxis:{type:'value',...ax},yAxis:{type:'category',inverse:true,data:names,axisLabel:{color:'#e8f0f2'}},
+    series:['ns','t','s'].map(k=>({name:CLS[k][0],type:'bar',stack:'r',itemStyle:{color:CLS[k][1]},label:{show:true,color:'#07131a',fontWeight:600,formatter:p=>p.value||''},data:ord.map(r=>ctry(r.ct).filter(c=>c.cls===k).length)}))});
+  const stc=(i,v)=>v==null?'#2a3b44':COL[i.hb?(v>=i.th[0]?'v':v>=i.th[1]?'a':'r'):(v<=i.th[0]?'v':v<=i.th[1]?'a':'r')];
+  const hm=[];ord.forEach((r,y)=>IND.forEach((i,x)=>{const v=cwavg(r.ct,i.k);hm.push({value:[x,y,v==null?'–':+v.toFixed(1)],itemStyle:{color:stc(i,v)}})}));
+  mk('c3',{grid:{left:8,right:8,top:8,bottom:8,containLabel:true},tooltip:{formatter:p=>`${esc(names[p.value[1]])}<br>${esc(IND[p.value[0]].t)}: ${nf(p.value[2])} ${esc(IND[p.value[0]].u)}`},
+    xAxis:{type:'category',data:IND.map(i=>i.t.replace('Gases de efecto invernadero','GEI').replace('Muertes por aire contaminado','Muertes aire').replace('Desempeño ambiental (EPI)','EPI').replace('Partículas finas ','').replace('Electricidad con carbón','Carbón').replace('Energía renovable','Renovables').replace('Cocina limpia urbana','Cocina limpia')),axisLabel:{color:'#e8f0f2',fontSize:10,interval:0,rotate:30},axisLine:{show:false}},
+    yAxis:{type:'category',inverse:true,data:names,axisLabel:{color:'#e8f0f2',fontSize:11},axisLine:{show:false}},
+    series:[{type:'heatmap',data:hm,label:{show:true,color:'#07131a',fontWeight:600,formatter:p=>typeof p.value[2]==='number'?nf(p.value[2],p.value[2]>=100?0:1):'–'},itemStyle:{borderColor:'#0a1720',borderWidth:3,borderRadius:6}}]});
+  mk('c4',{grid:{left:8,right:16,top:8,bottom:8,containLabel:true},tooltip:{formatter:p=>`${esc(p.data[2])}<br>Índice ${nf(p.data[0])}`},xAxis:{type:'value',min:0,max:70,name:'Índice nacional',nameLocation:'middle',nameGap:24,nameTextStyle:{color:'#93aab3'},...ax},yAxis:{type:'category',inverse:true,data:names,axisLabel:{color:'#e8f0f2'}},
+    series:ord.map((r,y)=>({type:'scatter',symbolSize:9,itemStyle:{color:CT[r.ct][1],opacity:.75},data:ctry(r.ct).map((c,j)=>[c.iin,y,cname(c)]).map(d=>({value:[d[0],d[1]],name:d[2]})),tooltip:{formatter:p=>`${esc(p.name)}<br>Índice ${nf(p.value[0])}`}})).concat([{type:'scatter',data:ord.map((r,y)=>({value:[r.iin,y],name:'Media '+CT[r.ct][0]})),symbol:'diamond',symbolSize:18,itemStyle:{color:'#fff',borderColor:'#041016',borderWidth:2},tooltip:{formatter:p=>`${esc(p.name)}: ${nf(p.value[0])}`}}])});
+  c5();
+  const L=ctry(ctSel);$('#ctlh').innerHTML=`<span class="tag">${L.length}</span>Países de ${esc(CT[ctSel][0])}`;
+  $('#cttab').innerHTML=`<thead><tr><th>#</th><th>País</th><th>Índice</th><th>Clasificación</th><th>PM2.5</th><th>GEI/hab</th><th>Renovables</th></tr></thead><tbody>${L.map(c=>`<tr data-iso="${esc(c.iso)}" style="cursor:pointer"><td class="num">${c.pos}</td><td>${esc(cname(c))}</td><td class="num"><b>${nf(c.iin)}</b></td><td><span class="dot" style="background:${CLS[c.cls][1]}"></span>${CLS[c.cls][0]}</td><td class="num">${c.pm25==null?'–':nf(c.pm25)}</td><td class="num">${c.ghg==null?'–':nf(c.ghg)}</td><td class="num">${c.ren==null?'–':nf(c.ren)}</td></tr>`).join('')}</tbody>`;
+  $('#cttab').querySelectorAll('tbody tr').forEach(tr=>tr.onclick=()=>{const iso=tr.dataset.iso;location.hash='#globo';setTimeout(()=>{showCountry(iso);flyTo(iso)},50)});
+}
+function c5(){if(!document.getElementById('c5'))return;const cts=Object.keys(CT);
+  const agg=cts.map(ct=>{const a=ALL.filter(c=>LIVE.air[c.city]&&(D.countries[c.iso3]||{}).ct===ct).map(c=>LIVE.air[c.city].pm);return [ct,a.length?a.reduce((s,v)=>s+v,0)/a.length:null,a.length]}).filter(r=>r[1]!=null).sort((a,b)=>b[1]-a[1]);
+  $('#c5t').textContent=LIVE.ok?`· actualizado ${hhmm(LIVE.airT)}`:LIVE.ok===false?'· no disponible en este visor; abre el HTML descargado':'· cargando…';
+  mk('c5',{grid:{left:8,right:40,top:8,bottom:8,containLabel:true},tooltip:{trigger:'axis',axisPointer:{type:'shadow'},formatter:p=>`${esc(p[0].name)}<br>PM2.5 ahora: ${nf(p[0].value)} µg/m³<br>${agg[p[0].dataIndex][2]} ciudades`},xAxis:{type:'value',...ax},yAxis:{type:'category',inverse:true,data:agg.map(r=>CT[r[0]][0]),axisLabel:{color:'#e8f0f2'}},
+    series:[{type:'bar',data:agg.map(r=>({value:+r[1].toFixed(1),itemStyle:{color:aqiCol(r[1]),borderRadius:[0,6,6,0]}})),label:{show:true,position:'right',color:'#eaf3f5',formatter:p=>nf(p.value)},markLine:{symbol:'none',silent:true,data:[{xAxis:5}],lineStyle:{color:'#22c39a',width:2},label:{formatter:'OMS',color:'#22c39a'}}}],graphic:agg.length?[]:[{type:'text',left:'center',top:'middle',style:{text:LIVE.ok===false?'Sin conexión en vivo en este visor':'Cargando aire en vivo…',fill:'#8ea6b0',font:'14px Archivo'}}]})}
+let WC=[],WCI={},wcDirty=true,wsort={k:'rk',d:1},wlim=200;
+const QC=['#22c39a','#8fbf5a','#f2b01e','#ff8a3d','#ff5a4a'];
+const SEC=['Energía','Industria','Residencial','Transporte','Agricultura','Residuos'];
+const WIND=[['pm25','PM2.5 medio del país',1,'µg/m³','país','OMS/Banco Mundial 2023'],['ghgpc','GEI emitidos en la ciudad por habitante',1,'t CO₂e/hab','ciudad','EDGAR 2024 (año 2022)'],['pmepc','Emisiones de PM2.5 en la ciudad por habitante',1,'kg/hab','ciudad','EDGAR 2024 (año 2022)'],['coal','Electricidad con carbón (país)',1,'%','país','Ember/Energy Institute'],['ndvi','Verdor del área construida (NDVI)',0,'de 0 a 1','ciudad','JRC GHS-UCDB 2024 (2025)'],['ren','Energía renovable (país)',0,'%','país','Energy Institute/OWID'],['epi','Desempeño ambiental (país)',0,'de 100','país','Yale EPI 2024'],['heat','Días al año con estrés térmico fuerte',1,'días (UTCI > 32 °C)','ciudad','JRC GHS-UCDB 2024 (ERA5, década 2020)']];
+function loadWC(w){const f=w.f;WC=w.r.map(r=>{const o={};f.forEach((k,i)=>o[k]=r[i]);o.w=1;const c=D.countries[o.iso]||{};o.ct=c.ct;o.cn=c.es||c.n||o.iso;return o});WCI.meta=w;WC.forEach(c=>WCI[c.id]=c);
+  $('#cset').insertAdjacentHTML('beforeend','<option value="w1000">Mundo: las 1.000 peor puntuadas (IUG)</option><option value="wbig">Mundo: las de más de 1 millón de hab.</option><option value="wall">Mundo: las 11.391 ciudades (solo vista)</option>');
+  $('#dl').insertAdjacentHTML('beforeend',WC.filter(c=>c.pop>3e5).map(c=>`<option value="${esc(c.n)} · ${esc(c.cn)}">`).join(''));
+  if($('#v-ciudades').classList.contains('on')){wcDirty=false;ciudades()}
+  if($('#v-continentes').classList.contains('on'))continentes();
+  wcLiveBatch();setInterval(wcLiveBatch,30*60*1000)}
+function wcShown(v){return v==='w1000'?WC.slice(0,1000):v==='wbig'?WC.filter(c=>c.pop>=1e6):v==='wall'?WC:[]}
+function ciudades(){if(!WC.length)return;const M=WCI.meta,N=WC.length,cts=Object.keys(CT);
+  $('#wclead').textContent=`Calculamos un índice urbano global (IUG, 0–100, más alto = peor) para ${nf(N,0)} de los ${nf(M.total,0)} centros urbanos de más de 50.000 habitantes que delimita el Centro Común de Investigación de la Comisión Europea. Cuatro de sus ocho indicadores son de la propia ciudad (emisiones, verdor y calor) y cuatro son nacionales. ${M.excl} ciudades quedan fuera por tener menos de 6 de 8 datos.`;
+  const big=WC.filter(c=>c.pop>=1e6);
+  $('#wckpis').innerHTML=[[nf(N,0),'ciudades con índice en 6 continentes','JRC GHS-UCDB R2024A'],[nf(big.length,0),'tienen más de 1 millón de habitantes',`la peor: ${big[0].n} (${big[0].cn}), IUG ${nf(big[0].iug)}`],[nf(WC.filter(c=>c.q===5&&c.ct==='Asia').length/WC.filter(c=>c.q===5).length*100,0)+' %','de las ciudades del 20 % peor están en Asia','Este índice'],[nf(WC.reduce((s,c)=>s+c.pop,0)/1e9,2)+' mil M','de personas viven en estas ciudades (2025)','JRC GHS-POP']]
+    .map(k=>`<div class="box kpi"><div class="k" style="font-size:clamp(26px,3vw,40px)">${esc(k[0])}</div><div>${esc(k[1])}</div><div class="src">${esc(k[2])}</div></div>`).join('');
+  mk('m1',{grid:{left:8,right:16,top:28,bottom:8,containLabel:true},legend:{top:0,textStyle:{color:'#93aab3'}},tooltip:{trigger:'axis',axisPointer:{type:'shadow'}},xAxis:{type:'value',...ax},yAxis:{type:'category',inverse:true,data:cts.map(c=>CT[c][0]),axisLabel:{color:'#e8f0f2'}},
+    series:[5,4,3,2,1].map(q=>({name:'Q'+q,type:'bar',stack:'q',itemStyle:{color:QC[q-1]},data:cts.map(ct=>WC.filter(c=>c.ct===ct&&c.q===q).length)}))});
+  const t=big.slice(0,30).reverse();
+  mk('m2',{grid:{left:8,right:30,top:28,bottom:8,containLabel:true},legend:{top:0,textStyle:{color:'#93aab3'}},tooltip:{trigger:'axis',axisPointer:{type:'shadow'}},xAxis:{type:'value',max:100,...ax},yAxis:{type:'category',data:t.map(c=>`${c.n} (${c.cn})`),axisLabel:{color:'#e8f0f2',fontSize:10}},
+    series:[{name:'Contaminación',type:'bar',stack:'s',data:t.map(c=>+(c.sa/2).toFixed(1)),itemStyle:{color:'#ff5a4a'}},{name:'Sostenibilidad',type:'bar',stack:'s',data:t.map(c=>+(c.sb/2).toFixed(1)),itemStyle:{color:'#f2b01e'}}]});
+  mk('m3',{grid:{left:8,right:20,top:34,bottom:44,containLabel:true},legend:{bottom:0,textStyle:{color:'#93aab3'}},tooltip:{formatter:p=>`${esc(p.data[3])}<br>GEI ${nf(p.data[0],2)} t/hab · ${nf(p.data[1],0)} días de calor`},
+    xAxis:{type:'log',min:0.01,name:'t CO₂e/hab emitidas en la ciudad (log)',nameLocation:'middle',nameGap:26,nameTextStyle:{color:'#93aab3'},...ax},yAxis:{type:'value',max:366,name:'días/año UTCI > 32 °C',nameTextStyle:{color:'#93aab3'},...ax},
+    series:cts.map(ct=>({name:CT[ct][0],type:'scatter',itemStyle:{color:CT[ct][1],opacity:.6},symbolSize:d=>4+Math.sqrt(d[2])/700,data:WC.filter(c=>c.ct===ct&&c.pop>=5e5&&c.ghgpc>0).map(c=>[c.ghgpc,c.heat,c.pop,`${c.n} (${c.cn})`])}))});
+  const secs=cts.map(ct=>{const L=WC.filter(c=>c.ct===ct);const tot=SEC.map((_,i)=>L.reduce((s,c)=>s+c.sec[i]*c.ghgpc*c.pop,0));const T=tot.reduce((a,b)=>a+b,0)||1;return tot.map(v=>+(v/T*100).toFixed(1))});
+  mk('m4',{grid:{left:8,right:16,top:28,bottom:8,containLabel:true},legend:{top:0,textStyle:{color:'#93aab3'}},tooltip:{trigger:'axis',axisPointer:{type:'shadow'},valueFormatter:v=>nf(v)+' %'},xAxis:{type:'value',max:100,...ax},yAxis:{type:'category',inverse:true,data:cts.map(c=>CT[c][0]),axisLabel:{color:'#e8f0f2'}},
+    series:SEC.map((s,i)=>({name:s,type:'bar',stack:'g',itemStyle:{color:['#ff5a4a','#f2b01e','#7c8cff','#5fd3f3','#22c39a','#b48cff'][i]},data:secs.map(r=>r[i])}))});
+  m5();
+  const sel=$('#wct');if(sel.options.length<2)sel.innerHTML+=cts.map(c=>`<option value="${c}">${esc(CT[c][0])}</option>`).join('');
+  wtable()}
+function wtable(){if(!WC.length)return;const q=$('#wq').value.trim().toLowerCase(),ct=$('#wct').value,pm=+$('#wpop').value,qq=+$('#wqq').value||0;
+  let rows=WC.filter(c=>(!q||c.n.toLowerCase().includes(q)||String(c.cn).toLowerCase().includes(q))&&(!ct||c.ct===ct)&&c.pop>=pm&&(!qq||c.q===qq));
+  const get=c=>wsort.k==='n'?c.n:wsort.k==='cn'?String(c.cn):(c[wsort.k]??-1);
+  rows.sort((a,b)=>{const x=get(a),y=get(b);return (typeof x==='string'?x.localeCompare(y):x-y)*wsort.d});
+  const H=[['rk','#'],['n','Ciudad'],['cn','País'],['pop','Habitantes'],['iug','IUG'],['q','Quinto'],['ghgpc','GEI t/hab'],['pmepc','PM2.5 kg/hab'],['ndvi','Verdor'],['heat','Días calor']];
+  $('#wcnote').textContent=`${nf(rows.length,0)} ciudades con estos filtros. Toca el encabezado de una columna para ordenar y una ciudad para verla en el globo.`;
+  $('#wtab').innerHTML=`<thead><tr>${H.map(([k,t])=>`<th><button type="button" class="wsh" data-k="${k}" style="all:unset;cursor:pointer;font-weight:600">${esc(t)}${wsort.k===k?(wsort.d>0?' ▲':' ▼'):''}</button></th>`).join('')}</tr></thead><tbody>${rows.slice(0,wlim).map(c=>`<tr data-id="${c.id}" style="cursor:pointer"><td class="num">${c.rk}</td><td>${esc(c.n)}${c.cap?' <span class="lbl">capital</span>':''}</td><td>${esc(c.cn)}</td><td class="num">${nf(c.pop,0)}</td><td class="num"><b>${nf(c.iug)}</b></td><td><span class="dot" style="background:${QC[c.q-1]}"></span>Q${c.q}</td><td class="num">${nf(c.ghgpc,2)}</td><td class="num">${nf(c.pmepc,2)}</td><td class="num">${c.ndvi==null?'–':nf(c.ndvi,2)}</td><td class="num">${nf(c.heat,0)}</td></tr>`).join('')}</tbody>`;
+  $('#wmore').hidden=rows.length<=wlim;
+  $('#wtab').querySelectorAll('.wsh').forEach(b=>b.onclick=()=>{const k=b.dataset.k;wsort=wsort.k===k?{k,d:-wsort.d}:{k,d:['n','cn','rk','q'].includes(k)?1:-1};if(k==='q')wsort.d=wsort.k===k?wsort.d:-1;wtable()});
+  $('#wtab').querySelectorAll('tbody tr').forEach(tr=>tr.onclick=()=>{const c=WCI[tr.dataset.id];location.hash="#globo";setTimeout(()=>showWorldCity(c),50);setTimeout(()=>globe&&globe.pointOfView({lat:c.lat,lng:c.lon,altitude:1.2},800),600)})}
+['#wq','#wct','#wpop','#wqq'].forEach(s=>{const e=$(s);e.addEventListener(s==='#wq'?'input':'change',()=>{wlim=200;wtable()})});
+$('#wmore').onclick=()=>{wlim+=200;wtable()};
+function wcAirOne(c){return getJSON(`https://air-quality-api.open-meteo.com/v1/air-quality?latitude=${c.lat}&longitude=${c.lon}&current=pm2_5,us_aqi&hourly=pm2_5&past_days=1&forecast_days=1&timezone=auto`).then(x=>{const now=x.current.time;const ht=x.hourly.time,hv=x.hourly.pm2_5;const k=ht.indexOf(now);const st=Math.max(0,(k<0?ht.length:k)-24);
+  LIVE.air['w'+c.id]={pm:x.current.pm2_5,aqi:x.current.us_aqi,t:now,tz:x.timezone_abbreviation,h:ht.slice(st,(k<0?ht.length:k)+1).map((t,j)=>[t.slice(11,16),hv[st+j]])};LIVE.ok=true;liveStatus()})}
+const WAIR={};let wairT=null;
+async function wcLiveBatch(){const L=[...WC].sort((a,b)=>b.pop-a.pop).slice(0,300);
+  for(let i=0;i<L.length;i+=100){const B=L.slice(i,i+100);try{const r=await getJSON('https://air-quality-api.open-meteo.com/v1/air-quality?latitude='+B.map(c=>c.lat).join(',')+'&longitude='+B.map(c=>c.lon).join(',')+'&current=pm2_5,us_aqi&timezone=auto');(Array.isArray(r)?r:[r]).forEach((x,j)=>{if(x&&x.current)WAIR[B[j].id]=x.current.pm2_5});wairT=new Date();LIVE.ok=true}catch(e){}}
+  liveStatus();if($('#v-ciudades').classList.contains('on'))m5();if($('#v-continentes').classList.contains('on'))c5();ticker()}
+function m5(){if(!document.getElementById('m5'))return;const rows=WC.filter(c=>WAIR[c.id]!=null).map(c=>[c.n,WAIR[c.id],c.ct,c.cn]).sort((a,b)=>b[1]-a[1]).slice(0,40).reverse();
+  $('#m5t').textContent=wairT?`· actualizado ${hhmm(wairT)} · ${Object.keys(WAIR).length} ciudades`:LIVE.ok===false?'· no disponible en este visor; abre el HTML descargado':'· cargando…';
+  mk('m5',{grid:{left:8,right:40,top:8,bottom:8,containLabel:true},tooltip:{trigger:'axis',axisPointer:{type:'shadow'},formatter:p=>`${esc(rows[p[0].dataIndex][0])} (${esc(rows[p[0].dataIndex][3])})<br>PM2.5 ahora: ${nf(p[0].value)} µg/m³`},xAxis:{type:'value',...ax},yAxis:{type:'category',data:rows.map(r=>r[0]),axisLabel:{color:'#e8f0f2',fontSize:10,interval:0}},
+    series:[{type:'bar',data:rows.map(r=>({value:+r[1].toFixed(1),itemStyle:{color:aqiCol(r[1]),borderRadius:[0,5,5,0]}})),markLine:{symbol:'none',silent:true,data:[{xAxis:5}],lineStyle:{color:'#22c39a',width:2},label:{formatter:'OMS',color:'#22c39a'}}}],graphic:rows.length?[]:[{type:'text',left:'center',top:'middle',style:{text:LIVE.ok===false?'Sin conexión en vivo en este visor':'Cargando aire en vivo…',fill:'#8ea6b0',font:'14px Archivo'}}]})}
+function showWorldCity(c){sel=null;const cc=D.countries[c.iso]||{};
+  globe&&globe.pointOfView({lat:c.lat,lng:c.lon,altitude:1.2},1000);globe&&(globe.controls().autoRotate=false);
+  const val=k=>k==='pm25'||k==='coal'||k==='ren'||k==='epi'?cc[k]:c[k];
+  const gcol=QC[c.q-1];
+  $('#panel').innerHTML=`<button class="btn" id="back" type="button">← Ver las 50</button>
+  <p class="lbl" style="margin-top:14px">Puesto ${nf(c.rk,0)} de ${nf(WC.length,0)} ciudades del mundo · ${esc(c.cn)}${c.ct?' · '+esc(CT[c.ct][0]):''} · ${nf(c.pop/1e6,2)} millones de hab.</p>
+  <h2 style="margin-top:2px;font-size:30px">${esc(c.n)}${c.cap?' <span class="lbl">capital</span>':''}</h2>
+  <div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap">${gauge(c.iug,gcol)}<div><div class="k">${nf(c.iug)}</div><div class="lbl">índice urbano global de 100</div><span class="badge" style="background:${gcol}">Q${c.q} · ${c.q===5?'20 % peor del mundo':c.q===1?'20 % mejor del mundo':'quinto '+c.q+' de 5'}</span></div></div>
+  <div class="box" id="wLive" style="margin:12px 0"><p class="lbl" style="margin:0">Aire en este momento: cargando…</p></div>
+  <h3>Cuánto contamina <span class="lbl">· subíndice ${nf(c.sa)}</span></h3><div class="cards">${WIND.slice(0,4).map(i=>wcard(i,val(i[0]))).join('')}</div>
+  <h3>Qué tan sostenible es <span class="lbl">· subíndice ${nf(c.sb)}</span></h3><div class="cards">${WIND.slice(4).map(i=>wcard(i,val(i[0]))).join('')}</div>
+  <h3>De dónde salen sus gases de efecto invernadero</h3><p class="note">Emisiones dentro del área urbana en 2022 (EDGAR). No incluye lo que la ciudad consume pero se emite fuera.</p><div class="fig" style="min-height:200px"><div class="chart" id="wsec"></div></div>
+  <p><a class="btn" href="${xs(`"${c.n}" (contaminación OR pollution OR clima OR "calidad del aire")`)}" target="_blank" rel="noopener">Ver publicaciones sobre ${esc(c.n)} en X</a></p>
+  <p class="note">Índice en percentiles entre las ${nf(WC.length,0)} ciudades: 0 = mejor del mundo, 100 = peor. Fuentes: <a href="https://human-settlement.emergency.copernicus.eu/ghs_ucdb_2024.php" target="_blank" rel="noopener">JRC GHS-UCDB R2024A</a> · <a href="https://edgar.jrc.ec.europa.eu/dataset_ucdb" target="_blank" rel="noopener">EDGAR emisiones urbanas 2024</a> · datos nacionales de la ficha del país.</p>`;
+  $('#back').onclick=home;
+  mk('wsec',{grid:{left:8,right:40,top:6,bottom:6,containLabel:true},tooltip:{trigger:'axis',axisPointer:{type:'shadow'},valueFormatter:v=>v+' %'},xAxis:{type:'value',max:100,...ax},yAxis:{type:'category',inverse:true,data:SEC,axisLabel:{color:'#e8f0f2'}},series:[{type:'bar',data:c.sec.map((v,i)=>({value:v,itemStyle:{color:['#ff5a4a','#f2b01e','#7c8cff','#5fd3f3','#22c39a','#b48cff'][i],borderRadius:[0,5,5,0]}})),label:{show:true,position:'right',color:'#eaf3f5',formatter:p=>p.value+' %'}}]});
+  const drawL=()=>{const a=LIVE.air['w'+c.id],b=document.getElementById('wLive');if(!b)return;if(!a){b.innerHTML=`<p class="lbl" style="margin:0">Aire en este momento: ${LIVE.ok===false?'no disponible en este visor (abre el HTML descargado).':'cargando…'}</p>`;return}
+    b.innerHTML=`<p class="lbl" style="margin:0">● En vivo · ${esc(a.t.slice(11,16))} hora local (${esc(a.tz||'')}) · modelo CAMS vía <a href="https://open-meteo.com/en/docs/air-quality-api" target="_blank" rel="noopener">Open-Meteo</a></p><div style="display:flex;gap:20px;flex-wrap:wrap;align-items:end;margin-top:6px"><div><div class="k" style="font-size:36px;color:${aqiCol(a.pm)}">${nf(a.pm)}</div><div class="lbl">µg/m³ de PM2.5 ahora (${nf(a.pm/5,0)} × guía OMS)</div></div><div><div class="k" style="font-size:36px">${a.aqi??'–'}</div><div class="lbl">índice AQI de EE. UU.</div></div></div><div class="fig" style="min-height:110px;margin-top:6px"><div class="chart" id="wspark"></div></div>`;
+    mk('wspark',{grid:{left:4,right:8,top:8,bottom:4,containLabel:true},tooltip:{trigger:'axis'},xAxis:{type:'category',data:a.h.map(p=>p[0]),axisLabel:{color:'#93aab3',fontSize:10},axisLine:{lineStyle:{color:'#1f3743'}}},yAxis:{type:'value',...ax,axisLabel:{color:'#93aab3',fontSize:10}},series:[{type:'line',name:'PM2.5',smooth:true,symbol:'none',data:a.h.map(p=>p[1]),lineStyle:{color:'#5fd3f3'},areaStyle:{color:'rgba(95,211,243,.15)'}}]})};
+  drawL();wcAirOne(c).then(drawL).catch(()=>{if(LIVE.ok!==true)LIVE.ok=false;drawL()});
+  if(location.hash!=='#globo')history.replaceState(null,'','#globo')}
+function wcard(i,v){const [k,t,worse,u,lvl,src]=i;const T={pm25:[5,35],ghgpc:null,coal:[10,40],ren:[30,10],epi:[55,40]}[k];
+  let st=null;if(T&&v!=null)st=worse?(v<=T[0]?'v':v<=T[1]?'a':'r'):(v>=T[0]?'v':v>=T[1]?'a':'r');
+  return `<div class="card">${st?`<span class="s dot" style="background:${COL[st]};color:${COL[st]}"></span>`:''}<div class="t">${esc(t)}</div><div class="val">${v==null?'Sin dato':nf(v,k==='ndvi'||k==='ghgpc'||k==='pmepc'?2:1)} <small>${v==null?'':esc(u)}</small></div><div class="meta">dato ${lvl==='ciudad'?'<b style="color:var(--acc)">de la ciudad</b>':'nacional'} · ${esc(src)}</div></div>`}
+function table(){
+  const q=$('#pq').value.trim().toLowerCase(),r=$('#preg').value,k=$('#pcls').value;
+  let rows=CTRY.filter(c=>(!q||cname(c).toLowerCase().includes(q))&&(!r||c.reg===r)&&(!k||c.cls===k));
+  const get=c=>psort.k==='n'?cname(c):psort.k==='pos'?c.pos:psort.k==='cls'?c.cls:(c[psort.k]??-1);
+  rows.sort((a,b)=>{const x=get(a),y=get(b);return (typeof x==='string'?x.localeCompare(y):x-y)*psort.d});
+  const H=[['pos','#'],['n','País'],['iin','Índice'],['cls','Clasificación'],...IND.map(i=>[i.k,i.t.replace('Gases de efecto invernadero','GEI/hab').replace('Partículas finas ','').replace('Muertes por aire contaminado','Muertes aire').replace('Desempeño ambiental (EPI)','EPI')])];
+  const td=(c,i)=>{const v=c[i.k];return `<td class="num"${c.st[i.k]?` style="box-shadow:inset 3px 0 ${COL[c.st[i.k]]}"`:''}>${v==null?'–':nf(v,v>=100?0:1)}</td>`};
+  $('#ptab').innerHTML=`<thead><tr>${H.map(([k,t])=>`<th><button type="button" class="sorth" data-k="${k}" style="all:unset;cursor:pointer;font-weight:600">${esc(t)}${psort.k===k?(psort.d>0?' ▲':' ▼'):''}</button></th>`).join('')}</tr></thead><tbody>${rows.map(c=>`<tr data-iso="${esc(c.iso)}" style="cursor:pointer"><td class="num">${c.pos}</td><td>${esc(cname(c))}</td><td class="num"><b>${nf(c.iin)}</b></td><td><span class="dot" style="background:${CLS[c.cls][1]}"></span>${CLS[c.cls][0]}</td>${IND.map(i=>td(c,i)).join('')}</tr>`).join('')}</tbody>`;
+  $('#ptab').querySelectorAll('.sorth').forEach(b=>b.onclick=()=>{const kk=b.dataset.k;psort=psort.k===kk?{k:kk,d:-psort.d}:{k:kk,d:kk==='n'||kk==='pos'?1:-1};table()});
+  $('#ptab').querySelectorAll('tbody tr').forEach(tr=>tr.onclick=()=>{const iso=tr.dataset.iso;location.hash='#globo';setTimeout(()=>{showCountry(iso);const f=GEO.features.find(f=>f.properties.iso===iso);if(globe&&f){const cc=D.countries[iso];const cit=ALL.find(z=>z.iso3===iso);const pt=centroid(f);globe.pointOfView({lat:pt[1],lng:pt[0],altitude:1.8},1000)}},50)});
+}
+function flyTo(iso){const f=GEO.features.find(f=>f.properties.iso===iso);if(globe&&f){const pt=centroid(f);globe.controls().autoRotate=false;globe.pointOfView({lat:pt[1],lng:pt[0],altitude:1.8},1000)}}
+function centroid(f){let x=0,y=0,n=0;const walk=a=>{if(typeof a[0]==='number'){x+=a[0];y+=a[1];n++}else a.forEach(walk)};const g=f.geometry.coordinates;walk(f.geometry.type==='Polygon'?g[0]:g.reduce((m,p)=>p[0].length>m[0].length?p:m)[0]);return [x/n,y/n]}
+['pq','preg','pcls'].forEach(id=>document.getElementById(id).addEventListener('input',()=>table()));
+
+function mk(id,opt){const el=document.getElementById(id);if(!el)return;const old=echarts.getInstanceByDom(el);old&&old.dispose();
+  if(opt.tooltip){if(!opt.tooltip.valueFormatter)opt.tooltip.valueFormatter=v=>typeof v==='number'?nf(v):v;opt.tooltip=Object.assign({backgroundColor:'rgba(8,19,27,.96)',borderColor:'rgba(148,190,205,.25)',borderWidth:1,padding:[8,12],textStyle:{color:'#eaf3f5',fontSize:12.5},extraCssText:'border-radius:12px;box-shadow:0 12px 32px rgba(0,0,0,.5);backdrop-filter:blur(6px)'},opt.tooltip)}
+  const ch=echarts.init(el,null,{renderer:'canvas'});ch.setOption(Object.assign({textStyle:{fontFamily:'Archivo, system-ui, sans-serif'},animation:!matchMedia('(prefers-reduced-motion: reduce)').matches},opt));charts[id]=ch;
+  if(!el._ro){el._ro=new ResizeObserver(()=>{const c=echarts.getInstanceByDom(el);c&&c.resize()});el._ro.observe(el)}}
+const ax={axisLabel:{color:'#93aab3'},splitLine:{lineStyle:{color:'#1f3743'}},axisLine:{lineStyle:{color:'#1f3743'}}};
+function world(){
+  const by={};TOP.forEach(c=>(by[c.iso3]=by[c.iso3]||[]).push(c));
+  const cs=Object.keys(by).sort((a,b)=>by[b].length-by[a].length||a.localeCompare(b));const cn=i=>D.countries[i].es||i;
+  $('#kpis').innerHTML=[
+    [nf(TOP[0].ind.pm25[1]),'µg/m³ de PM2.5 en '+TOP[0].es+', la n.º 1: '+nf(TOP[0].ind.pm25[1]/5,0)+' veces la guía de la OMS','IQAir 2025'],
+    ['14 %','de 9.446 ciudades cumplió la guía de PM2.5 de la OMS en 2025','IQAir, informe 2025'],
+    [String(TOP.filter(c=>['IND','PAK','BGD'].includes(c.iso3)).length),'de las 50 están en India, Pakistán o Bangladés','Este índice'],
+    [nf(TOP.reduce((s,c)=>s+c.pop,0)/1e6,0)+' M','de personas viven en estas 50 ciudades','Natural Earth']
+  ].map(k=>`<div class="box kpi"><div class="k">${esc(k[0])}</div><div>${esc(k[1])}</div><div class="src">${esc(k[2])}</div></div>`).join('');
+  const t=[...TOP].reverse();
+  mk('g1',{grid:{left:8,right:16,top:28,bottom:8,containLabel:true},legend:{top:0,textStyle:{color:'#93aab3'}},tooltip:{trigger:'axis',axisPointer:{type:'shadow'}},
+    xAxis:{type:'value',max:100,...ax},yAxis:{type:'category',data:t.map(c=>`${c.pos}. ${c.es}`),axisLabel:{color:'#e8f0f2',fontSize:11}},
+    series:[{name:'Contaminación',type:'bar',stack:'s',data:t.map(c=>+(c.sa/2).toFixed(1)),itemStyle:{color:'#e4473a'}},{name:'Sostenibilidad',type:'bar',stack:'s',data:t.map(c=>+(c.sb/2).toFixed(1)),itemStyle:{color:'#e6a100'}}]});
+  const pm=cs.map(i=>by[i].reduce((s,c)=>s+c.ind.pm25[1],0)/by[i].length);
+  mk('g2',{grid:{left:8,right:30,top:10,bottom:8,containLabel:true},tooltip:{},xAxis:{type:'value',...ax},yAxis:{type:'category',data:cs.map(cn),inverse:true,axisLabel:{color:'#e8f0f2'}},
+    series:[{type:'bar',data:pm.map(v=>+v.toFixed(1)),itemStyle:{color:'#e4473a'},label:{show:true,position:'right',color:'#e8f0f2',formatter:p=>nf(p.value)},markLine:{symbol:'none',data:[{xAxis:5}],lineStyle:{color:'#1fae8a',width:2},label:{formatter:'OMS 5',color:'#1fae8a'}}}]});
+  mk('g3',{grid:{left:8,right:20,top:34,bottom:44,containLabel:true},tooltip:{formatter:p=>`${esc(p.data[3])}<br>GEI ${nf(p.data[0])} t/hab · PM2.5 ${nf(p.data[1])}`},
+    xAxis:{type:'value',name:'t CO₂e/hab',nameLocation:'middle',nameGap:26,nameTextStyle:{color:'#93aab3'},...ax},yAxis:{type:'value',name:'PM2.5 µg/m³',nameTextStyle:{color:'#93aab3'},...ax},
+    series:['ns','t','s'].map(k=>({name:CLS[k][0],type:'scatter',itemStyle:{color:CLS[k][1],opacity:.8},symbolSize:d=>6+Math.sqrt(d[2])/280,data:TOP.filter(c=>c.cls===k&&c.ind.ghg).map(c=>[c.ind.ghg[1],c.ind.pm25[1],c.pop,c.es])})),legend:{bottom:0,textStyle:{color:'#93aab3'}}});
+  mk('g4',{grid:{left:8,right:30,top:6,bottom:8,containLabel:true},xAxis:{type:'value',minInterval:1,...ax},yAxis:{type:'category',data:cs.map(cn),inverse:true,axisLabel:{color:'#e8f0f2'}},series:[{type:'bar',data:cs.map(i=>by[i].length),itemStyle:{color:'#5fd3f3'},label:{show:true,position:'right',color:'#e8f0f2',formatter:p=>nf(p.value)}}]});
+  mk('g7',{tooltip:{},legend:{bottom:0,textStyle:{color:'#93aab3'}},series:[{type:'pie',radius:['45%','72%'],label:{color:'#e8f0f2',formatter:'{c}'},data:['ns','t','s'].map(k=>({name:CLS[k][0],value:TOP.filter(c=>c.cls===k).length,itemStyle:{color:CLS[k][1]}})).filter(d=>d.value)}]});
+  const R={'South Asia':'Asia meridional','East Asia & Pacific':'Asia oriental y Pacífico','Europe & Central Asia':'Europa y Asia central','Middle East & North Africa':'Oriente Medio y N. África','Sub-Saharan Africa':'África subsahariana','Latin America & Caribbean':'América Latina y Caribe','North America':'América del Norte'};
+  const agg=k=>Object.keys(R).map(r=>{let s=0,w=0;for(const c of Object.values(D.countries)){if(c.reg===r&&c[k]!=null&&c.pop){s+=c[k]*c.pop;w+=c.pop}}return w?+(s/w).toFixed(1):null});
+  mk('g8',{grid:{left:8,right:20,top:30,bottom:8,containLabel:true},legend:{top:0,textStyle:{color:'#93aab3'}},tooltip:{trigger:'axis'},xAxis:{type:'value',...ax},yAxis:{type:'category',data:Object.values(R),inverse:true,axisLabel:{color:'#e8f0f2'}},
+    series:[{name:'GEI t CO₂e/hab',type:'bar',data:agg('ghg'),itemStyle:{color:'#e4473a'}},{name:'% renovables',type:'bar',data:agg('ren'),itemStyle:{color:'#1fae8a'}}]});
+  const sm=(id,list)=>{const g=list.map((_,i)=>({left:(i%2)*50+'%',width:'46%',top:(Math.floor(i/2))*50+6+'%',height:'38%',containLabel:true}));
+    mk(id,{tooltip:{},title:list.map((i,j)=>({text:i.t+' ('+i.u+')',left:(j%2)*50+'%',top:Math.floor(j/2)*50+'%',textStyle:{color:'#e8f0f2',fontSize:12,fontWeight:600}})),grid:g,
+      xAxis:list.map((i,j)=>({gridIndex:j,type:i.k==='water'?'log':'value',...ax,axisLabel:{color:'#93aab3',fontSize:10,hideOverlap:true}})),yAxis:list.map((_,j)=>({gridIndex:j,type:'category',inverse:true,data:cs.map(cn),axisLabel:{color:'#e8f0f2',fontSize:10,interval:0,formatter:v=>v.length>12?v.slice(0,11)+'…':v}})),
+      series:list.map((i,j)=>({type:'bar',xAxisIndex:j,yAxisIndex:j,data:cs.map(iso=>{const v=i.k==='pm25'?by[iso].reduce((s,c)=>s+c.ind.pm25[1],0)/by[iso].length:(D.countries[iso]||{})[i.k];const st=v==null?null:(i.hb?(v>=i.th[0]?'v':v>=i.th[1]?'a':'r'):(v<=i.th[0]?'v':v<=i.th[1]?'a':'r'));return v==null?null:{value:+(+v).toFixed(1),itemStyle:{color:COL[st]}}})}))})};
+  sm('g5',IND.filter(i=>i.ax==='A'));sm('g6',IND.filter(i=>i.ax==='B'));
+}
+
+function meth(){
+  $('#nU').textContent=ALL.length;$('#nC').textContent=CTRY.length;
+  $('#weights').innerHTML=IND.map(i=>`<div class="w"><label for="w-${i.k}">${esc(i.t)} <span class="lbl">(${i.ax==='A'?'contaminación':'sostenibilidad'})</span></label><input type="range" id="w-${i.k}" min="0" max="40" step="2.5" value="${W[i.k]*100}"><output id="o-${i.k}">${nf(W[i.k]*100)} %</output></div>`).join('');
+  IND.forEach(i=>{$('#w-'+i.k).oninput=e=>{W[i.k]=+e.target.value/100;$('#o-'+i.k).textContent=nf(+e.target.value)+' %';refresh()}});
+  $('#th').innerHTML=`<tr><th>Indicador</th><th>Verde</th><th>Ámbar</th><th>Rojo</th><th>Qué mide</th></tr>`+IND.map(i=>{const [g,a]=i.th;return `<tr><td>${esc(i.t)} (${esc(i.u)})</td><td>${i.hb?'≥ '+g:'≤ '+g}</td><td>${i.hb?a+'–'+g:g+'–'+a}</td><td>${i.hb?'< '+a:'> '+a}</td><td>${esc(i.why)}</td></tr>`}).join('');
+  $('#srcs').innerHTML=`<tr><th>Fuente</th><th>Nivel</th><th>Uso</th></tr>`+[['iq','Indicador A1 de las ciudades y universo de ciudades'],['pmw','Indicador A1 de los países (todo el mundo)'],['ghg','A2'],['en','A3 y B1'],['mort','A4'],['wat','B2'],['epi','B3 y color de países'],['cook','B4'],['om','Aire en vivo (no entra en el índice)'],['gd','Noticias en vivo'],['ms','Conversación en vivo'],['ne','Población, coordenadas y fronteras'],['uc','Universo de 11.422 ciudades, verdor y calor (IUG)'],['ed','Emisiones por ciudad (IUG)'],['who','Umbral PM2.5']].map(([k,u])=>`<tr><td><a href="${SRC[k][1]}" target="_blank" rel="noopener">${esc(SRC[k][0])}</a></td><td>${SRC[k][2]}</td><td>${u}</td></tr>`).join('');
+}
+$('#reset').onclick=()=>{W={...W0};meth();refresh()};
+let rt;function refresh(){clearTimeout(rt);rt=setTimeout(()=>{rank();if(globe){globe.pointsData(shownCities()).ringsData(shownCities().slice(0,10));colorGlobe()}if($('#v-paises').classList.contains('on'))paises();else paisesDirty=true;if($('#v-continentes').classList.contains('on'))continentes();else contDirty=true;sel?showCity(TOP.find(c=>c.city===sel.city)||TOP[0]):home();if($('#v-mundo').classList.contains('on'))world();else worldDirty=true},120)}
+let worldDirty=true;
+
+const xs=q=>'https://x.com/search?q='+encodeURIComponent(q)+'&f=live';
+const NEWS=[
+ {d:'2026-11-22',t:'tratados',h:'La COP31 de Antalya cierra sin el "Pacto de Antalya"',s:'La cumbre terminó dos días tarde sin acuerdo político: el borrador final no mencionaba abandonar carbón, petróleo y gas. Sobrevivieron decisiones sobre transición justa y un informe de finanzas para 2027; sigue vigente el compromiso de Dubái de 2023.',src:'Climate Action',u:'https://www.climateaction.org/news/cop31-ends-without-a-political-deal-but-some-decisions-survive',x:'UNFCCC'},
+ {d:'2026-11-20',t:'economia',h:'AIE: la demanda mundial de carbón caerá 14 % entre 2025 y 2035',s:'El World Energy Outlook 2026 prevé que la electricidad llegue al 29 % del consumo final en 2035 y advierte que hacen falta 25 millones de km de nuevas líneas eléctricas en una década.',src:'WRI sobre AIE WEO 2026',u:'https://www.wri.org/insights/energy-crisis-accelerating-energy-transition-4-takeaways-ieas-world-energy-outlook-2026',x:'IEA'},
+ {d:'2026-11-09',t:'tierra',h:'OMM: 2026 va camino de ser uno de los 4 años más cálidos',s:'Entre enero y septiembre la temperatura media fue unos 1,47 °C superior a la preindustrial. Los últimos 12 años son, cada uno, los más cálidos registrados, y el nivel del mar está en máximos.',src:'Organización Meteorológica Mundial',u:'https://wmo.int/node/39187',x:'WMO'},
+ {d:'2026-10-21',t:'tierra',h:'PNUMA: con las políticas actuales el mundo va hacia 2,8 °C',s:'El Informe sobre la Brecha de Emisiones 2026 estima 58,4 mil millones de toneladas de CO₂e emitidas en 2025 y pide recortarlas 45 % para 2035 si se quiere volver a 1,5 °C.',src:'Carbon Brief sobre PNUMA',u:'https://carbonbrief.org/unep-opportunity-has-been-lost-to-meet-1-5c-warming-limit-without-overshoot',x:'UNEP'},
+ {d:'2026-05-19',t:'economia',h:'Banco Mundial: el precio al carbono ya cubre casi un tercio de las emisiones',s:'Los impuestos y mercados de carbono recaudaron un récord de unos 107.000 millones de dólares, el triple que hace una década.',src:'Banco Mundial',u:'https://www.worldbank.org/en/news/press-release/2026/05/19/direct-carbon-pricing-covers-nearly-one-third-of-global-emissions',x:'WorldBank'},
+ {d:'2026-02-10',t:'politica',h:'La UE fija por ley reducir 90 % sus emisiones netas para 2040',s:'El Parlamento Europeo aprobó (413 a favor, 226 en contra) la reforma de la Ley del Clima; desde 2036 hasta 5 puntos pueden venir de créditos de carbono internacionales.',src:'Parlamento Europeo',u:'https://www.europarl.europa.eu/news/en/press-room/20260205IPR33620/eu-climate-law-a-2040-emissions-reduction-target-of-90-for-the-eu',x:'Europarl_EN'},
+ {d:'2026-02-07',t:'tratados',h:'Tratado de plásticos: las negociaciones retoman con un presidente chileno',s:'En Ginebra, la sesión INC-5.3 eligió a Julio Cordano para dirigir las conversaciones, estancadas desde agosto de 2025.',src:'CIEL',u:'https://www.ciel.org/news/inc-5-3-reaction/',x:'UNEP'},
+ {d:'2026-01-27',t:'politica',h:'Estados Unidos sale oficialmente del Acuerdo de París',s:'Es el único país que ha abandonado el pacto dos veces y queda sin una meta nacional de reducción de emisiones.',src:'E&E News',u:'https://www.eenews.net/articles/so-long-paris-us-officially-leaves-landmark-climate-pact/',x:'UNFCCC'},
+ {d:'2026-01-17',t:'tratados',h:'Entra en vigor el Tratado de Alta Mar (BBNJ)',s:'Con 81 Partes, permite crear áreas marinas protegidas en aguas internacionales y exige evaluaciones de impacto ambiental.',src:'Comisión Europea',u:'https://oceans-and-fisheries.ec.europa.eu/news/high-seas-treaty-enters-force-milestone-ocean-conservation-2026-01-16_en',x:'UN'},
+ {d:'2026-01-01',t:'economia',h:'Arranca el arancel de carbono en frontera de la UE (CBAM)',s:'Desde 2026 los importadores de acero, cemento, aluminio, fertilizantes, electricidad e hidrógeno pagan por el carbono emitido al producirlos.',src:'Comisión Europea',u:'https://trade.ec.europa.eu/access-to-markets/en/news/start-definitive-period-cbam-eu',x:'EU_Commission'},
+ {d:'2025-07-23',t:'tratados',h:'La Corte Internacional de Justicia: proteger el clima es una obligación legal',s:'En su opinión consultiva, la CIJ concluyó que los Estados deben prevenir daños climáticos graves y pueden ser responsables si no lo hacen.',src:'IISD',u:'https://www.iisd.org/articles/deep-dive/icj-advisory-opinion-climate-change',x:'CIJ_ICJ'}];
+const TEMA={politica:['Política','#5fd3f3'],economia:['Economía','#e6a100'],tratados:['Tratados','#b48cff'],tierra:['Tierra y clima','#1fae8a']};
+const XQ=[['Tratados y cumbres','(COP31 OR UNFCCC OR "Acuerdo de París" OR "tratado de plásticos" OR "Alta Mar")'],['Política climática','("política climática" OR "ley del clima" OR "transición energética" OR NDC) lang:es'],['Economía verde','("precio al carbono" OR CBAM OR "finanzas climáticas" OR "bonos verdes" OR renovables) lang:es'],['La Tierra hoy','("ola de calor" OR sequía OR inundaciones OR "récord de temperatura" OR deshielo) lang:es'],['Calidad del aire','("calidad del aire" OR PM2.5 OR smog OR contaminación) lang:es'],['En inglés: clima global','(climate OR "net zero" OR "COP31") from:UNFCCC OR from:UNEP OR from:WMO OR from:IEA OR from:CarbonBrief']];
+const XA=[['Tierra y clima',[['WMO','Organización Meteorológica Mundial'],['IPCC_CH','IPCC'],['UNEP','PNUMA (ONU Medio Ambiente)'],['CarbonBrief','Carbon Brief']]],['Política y tratados',[['UNFCCC','ONU Cambio Climático'],['UN','Naciones Unidas'],['CIJ_ICJ','Corte Internacional de Justicia'],['IISD_ENB','Earth Negotiations Bulletin'],['ClimateHome','Climate Home News']]],['Economía y energía',[['IEA','Agencia Internacional de Energía'],['IRENA','IRENA'],['WorldBank','Banco Mundial'],['IMFNews','FMI']]],['Salud y aire',[['WHO','OMS'],['IQAir','IQAir']]]];
+let nfil='';
+const XN=Object.fromEntries(XA.flatMap(([,l])=>l));Object.assign(XN,{Europarl_EN:'Parlamento Europeo',EU_Commission:'Comisión Europea'});
+const TOP_T={'':['Todo','#5fd3f3','✦'],tierra:['Tierra y clima','#22c39a','◍'],politica:['Política','#5fd3f3','⚑'],economia:['Economía y energía','#f2b01e','↗'],tratados:['Tratados y cumbres','#b48cff','§'],es:['En español','#ff8a65','Ñ']};
+const IC={open:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 4h6v6M20 4l-9 9M18 14v6H4V6h6"/></svg>',x:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M17.8 3h3.1l-6.8 7.7 8 10.3h-6.2l-4.9-6.3L5.4 21H2.3l7.2-8.3L1.8 3h6.4l4.4 5.8zm-1.1 16.2h1.7L7.4 4.7H5.6z"/></svg>',copy:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a1 1 0 0 1 1-1h9"/></svg>',vf:'<svg class="vf" viewBox="0 0 24 24"><path fill="#5fd3f3" d="M12 1l2.6 2.3 3.4-.5.9 3.3 3 1.7-1.2 3.2 1.2 3.2-3 1.7-.9 3.3-3.4-.5L12 23l-2.6-2.3-3.4.5-.9-3.3-3-1.7L3.3 13 2.1 9.8l3-1.7.9-3.3 3.4.5z"/><path d="M7.5 12.3l3 3 6-6.3" stroke="#041016" stroke-width="2.2" fill="none"/></svg>'};
+function noticias(){
+  $('#xq').innerHTML=XQ.map(([t,q])=>`<a href="${xs(q)}" target="_blank" rel="noopener"><span>${esc(t)}</span><span class="x" aria-hidden="true">X</span></a>`).join('');
+  const hue=s=>{let h=0;for(const ch of s)h=(h*31+ch.charCodeAt(0))%360;return h};
+  $('#xa').innerHTML=XA.map(([g,l])=>`<p class="note" style="margin:8px 0 2px;font-family:var(--mono);letter-spacing:.06em;text-transform:uppercase;font-size:10.5px">${esc(g)}</p>`+l.map(([h,n])=>`<div class="follow"><div class="av" style="background:hsl(${hue(h)} 70% 70%)">${esc(h.slice(0,2).toUpperCase())}</div><div style="min-width:0"><div class="fn">${esc(n)}</div><div class="fh">@${h}</div></div><a class="btn" href="https://x.com/intent/follow?screen_name=${h}" target="_blank" rel="noopener">Seguir</a></div>`).join('')).join('');
+  const xsel=$('#xsel');if(!xsel.options.length)xsel.innerHTML=XA.flatMap(([,l])=>l).map(([h,n])=>`<option value="${h}">@${h} · ${esc(n)}</option>`).join('');
+  feedUI();
+}
+$('#xload').onclick=()=>{const h=$('#xsel').value,box=$('#xtl');
+  box.innerHTML=`<a class="twitter-timeline" data-theme="dark" data-height="600" data-chrome="noheader nofooter transparent" href="https://twitter.com/${h}">Cargando publicaciones de @${h}…</a>`;
+  const fail=()=>{if(!box.querySelector('iframe'))box.innerHTML=`<p class="note">Este visor no permite cargar X (o X pidió iniciar sesión). <a href="https://x.com/${h}" target="_blank" rel="noopener">Abrir @${h} en X</a>.</p>`};
+  if(window.twttr&&twttr.widgets){twttr.widgets.load(box);setTimeout(fail,8000);return}
+  const sc=document.createElement('script');sc.src='https://platform.twitter.com/widgets.js';sc.async=true;sc.onerror=fail;document.body.appendChild(sc);setTimeout(fail,8000)};
+const LIVE={air:{},airT:null,ok:null,news:{},newsT:null,newsTopic:'clima',masto:[],mT:null};
+const aqiCol=v=>v==null?'#555':v<=5?'#1fae8a':v<=15?'#8fbf5a':v<=35?'#e6a100':v<=75?'#e9762b':'#e4473a';
+const hhmm=d=>d?d.toLocaleTimeString('es-ES',{hour:'2-digit',minute:'2-digit'}):'';
+function liveStatus(){const ok=LIVE.ok;const d=$('#livedot');d.className='pulse'+(ok?' on':ok===false?' off':'');
+  $('#livetx').textContent=ok?`En vivo · aire ${hhmm(LIVE.airT)||'…'}${LIVE.newsT?' · noticias '+hhmm(LIVE.newsT):''}`:ok===false?'Sin conexión en vivo en este visor · abre el HTML descargado':'Conectando datos en vivo…'}
+async function getJSON(u){const r=await fetch(u,{cache:'no-store'});if(!r.ok)throw new Error(r.status);return r.json()}
+async function airLive(){
+  const C=ALL;const u='https://air-quality-api.open-meteo.com/v1/air-quality?latitude='+C.map(c=>c.lat.toFixed(3)).join(',')+'&longitude='+C.map(c=>c.lon.toFixed(3)).join(',')+'&current=pm2_5,us_aqi&hourly=pm2_5&past_days=1&forecast_days=1&timezone=auto';
+  try{const r=await getJSON(u);const arr=Array.isArray(r)?r:[r];
+    arr.forEach((x,i)=>{const c=C[i];if(!c||!x.current)return;const now=x.current.time;const ht=x.hourly.time,hv=x.hourly.pm2_5;const k=ht.indexOf(now);const st=Math.max(0,(k<0?ht.length:k)-24);
+      LIVE.air[c.city]={pm:x.current.pm2_5,aqi:x.current.us_aqi,t:now,tz:x.timezone_abbreviation,h:ht.slice(st,(k<0?ht.length:k)+1).map((t,j)=>[t.slice(11,16),hv[st+j]])}});
+    LIVE.airT=new Date();LIVE.ok=true}catch(e){if(LIVE.ok!==true)LIVE.ok=false}
+  liveStatus();refreshLive()}
+function refreshLive(){
+  if(globe&&$('#ccol').value==='live')globe.pointColor(globe.pointColor());
+  if(sel)cityLive(sel);
+  if($('#v-mundo').classList.contains('on'))g9();
+  if($('#v-continentes').classList.contains('on'))c5();
+  ticker();
+}
+function cityLive(c){const b=document.getElementById('cityLive');if(!b)return;const a=LIVE.air[c.city];
+  if(!a){b.innerHTML=`<p class="lbl" style="margin:0">Aire en este momento: ${LIVE.ok===false?'no disponible en este visor (abre el HTML descargado).':'cargando…'}</p>`;return}
+  b.innerHTML=`<p class="lbl" style="margin:0">● En vivo · ${esc(a.t.slice(11,16))} hora local (${esc(a.tz||'')}) · modelo CAMS vía <a href="https://open-meteo.com/en/docs/air-quality-api" target="_blank" rel="noopener">Open-Meteo</a></p>
+  <div style="display:flex;gap:20px;flex-wrap:wrap;align-items:end;margin-top:6px"><div><div class="k" style="font-size:36px;color:${aqiCol(a.pm)}">${nf(a.pm)}</div><div class="lbl">µg/m³ de PM2.5 ahora (${nf(a.pm/5,0)} × guía OMS)</div></div><div><div class="k" style="font-size:36px">${a.aqi??'–'}</div><div class="lbl">índice AQI de EE. UU.</div></div></div>
+  <div class="fig" style="min-height:120px;margin-top:6px"><div class="chart" id="spark"></div></div>`;
+  mk('spark',{grid:{left:4,right:8,top:8,bottom:4,containLabel:true},tooltip:{trigger:'axis'},xAxis:{type:'category',data:a.h.map(p=>p[0]),axisLabel:{color:'#93aab3',fontSize:10},axisLine:{lineStyle:{color:'#1f3743'}}},yAxis:{type:'value',...ax,axisLabel:{color:'#93aab3',fontSize:10}},series:[{type:'line',name:'PM2.5',smooth:true,symbol:'none',data:a.h.map(p=>p[1]),lineStyle:{color:'#5fd3f3'},areaStyle:{color:'rgba(95,211,243,.15)'}}]})}
+function g9(){const rows=ALL.filter(c=>LIVE.air[c.city]).map(c=>[c.es,LIVE.air[c.city].pm]).sort((a,b)=>a[1]-b[1]);
+  $('#g9t').textContent=LIVE.ok?`· actualizado ${hhmm(LIVE.airT)}`:LIVE.ok===false?'· no disponible en este visor; abre el HTML descargado':'· cargando…';
+  if(!rows.length)return;
+  mk('g9',{grid:{left:8,right:40,top:8,bottom:8,containLabel:true},tooltip:{trigger:'axis',axisPointer:{type:'shadow'}},xAxis:{type:'value',...ax},yAxis:{type:'category',data:rows.map(r=>r[0]),axisLabel:{color:'#e8f0f2',fontSize:9,interval:0}},
+    series:[{type:'bar',name:'PM2.5 ahora',data:rows.map(r=>({value:r[1],itemStyle:{color:aqiCol(r[1])}})),markLine:{symbol:'none',silent:true,data:[{xAxis:5}],lineStyle:{color:'#1fae8a',width:2},label:{formatter:'OMS',color:'#1fae8a'}}}]})}
+const KW=/\bclim(a|ate|ático|ática|atic)|\bCOP3\d|emisi[oó]n|emission|carb[oó]n|\bcarbon\b|renovab|renewab|\benerg(y|ía|ia|ética|etic)|contamina|pollut|sostenib|sustainab|pl[aá]stic|\btratado|treaty|sequ[ií]a|drought|ola de calor|heat ?wave|deforest|oc[eé]ano|\bocean|biodivers|incendio forestal|wildfire|inundaci|\bflood|glaciar|glacier|net zero|petr[oó]leo|\boil\b|\bgas\b|f[oó]sil|fossil|medio ambiente|environment|nuclear/i;
+const BS={clima:[['carbonbrief.org',0],['insideclimatenews.org',0],['grist.org',0],['unep.org',0],['mongabay.com',0]],
+ politica:[['reuters.com',1],['apnews.com',1],['france24.com',1],['theguardian.com',1],['who.int',0]],
+ economia:[['iea.org',0],['bloomberg.com',1],['economist.com',1],['iisd.org',0]],
+ es:[['elpais.com',1],['elpaisamerica.bsky.social',1],['efe.com',1],['eldiario.es',1]]};
+const RX_T={tratados:/\bCOP ?3\d|\bCOP\b|tratado|treaty|UNFCCC|acuerdo de par[ií]s|paris agreement|negociaci|negotiat|cumbre|summit|\bONU\b|\bUN\b|plastics? treaty|alta mar|high seas/i,
+ economia:/econom|mercado|market|precio|price|inver|invest|financ|bank|banco|arancel|tariff|\btax|impuesto|energ|petr[oó]le|\boil\b|\bgas\b|carb[oó]n|\bcoal\b|renovab|renewab|solar|e[oó]lic|wind|bater|batter|nuclear|electric|\bEV\b/i,
+ politica:/gobierno|government|ley\b|\blaw\b|minist|president|elecci|election|parlament|congress|senad|pol[ií]tic|trump|\bEU\b|\bUE\b|regulat|regula/i};
+const ES_RX=/[ñáéíóú¿¡]|\b(el|la|los|las|que|del|para|una|por)\b/i;
+const TERMS=[['COP31',/\bCOP ?31\b/i],['Clima extremo',/ola de calor|heat ?wave|sequ[ií]a|drought|inundaci|flood|hurac|hurricane|tormenta|storm|incendio|wildfire/i],['Renovables',/renovab|renewab|solar|e[oó]lic|\bwind\b/i],['Carbón, petróleo y gas',/carb[oó]n\b|\bcoal\b|petr[oó]le|\boil\b|\bgas\b|f[oó]sil|fossil/i],['Emisiones',/emisi|emission|CO2|CO₂|net zero|cero neto/i],['Contaminación del aire',/calidad del aire|air quality|smog|PM2\.?5|contaminaci[oó]n del aire|air pollution/i],['Océanos y hielo',/oc[eé]an|\bmar\b|\bsea\b|glaci|hielo|\bice\b|arctic|[aá]rtic|antar/i],['Biodiversidad',/biodivers|especies|species|bosque|forest|deforest|amazon/i],['Plásticos',/pl[aá]stic/i],['Energía y electricidad',/electric|\bgrid\b|red el[eé]ctrica|bater|battery|nuclear|data cent/i]];
+const FEED={items:new Map(),shown:[],pending:[],mode:'all',topic:'',src:{bsky:true,masto:true,fact:true},q:'',term:null,auto:!matchMedia('(prefers-reduced-motion: reduce)').matches,bT:null,mT:null,bOk:0,bN:0,first:true};
+const factItems=()=>NEWS.map((n,i)=>({id:'f'+i,src:'fact',t:n.d+'T12:00:00Z',name:XN[n.x]||n.x,handle:'@'+n.x,avatar:null,title:n.h,text:n.s,link:n.u,dom:n.src,url:'https://x.com/'+n.x,topic:n.t,es:true}));
+factItems().forEach(it=>FEED.items.set(it.id,it));
+function classify(txt,def){for(const k of ['tratados','economia','politica'])if(RX_T[k].test(txt))return k;return def}
+async function bskyAll(){const seen=new Set(),jobs=[];
+  for(const [ch,l] of Object.entries(BS))for(const [a,filt] of l){if(seen.has(a))continue;seen.add(a);jobs.push([a,filt,ch])}
+  let ok=0,fresh=[];
+  await Promise.all(jobs.map(async([a,filt,ch])=>{try{const r=await getJSON('https://public.api.bsky.app/xrpc/app.bsky.feed.getAuthorFeed?actor='+encodeURIComponent(a)+'&limit=30&filter=posts_no_replies');ok++;
+    (r.feed||[]).forEach(f=>{const p=f.post;if(!p||f.reason)return;const tx=(p.record&&p.record.text)||'';const e=p.embed||{};const ex=e.external||(e.media&&e.media.external);const img=(e.images&&e.images[0]&&e.images[0].thumb)||(e.media&&e.media.images&&e.media.images[0]&&e.media.images[0].thumb);
+      const full=tx+' '+(ex?ex.title+' '+(ex.description||''):'');if(filt&&!KW.test(full))return;
+      const id='b'+p.uri;if(FEED.items.has(id))return;
+      let dom='';try{dom=ex?new URL(ex.uri).hostname.replace(/^www\./,''):''}catch(_){}
+      fresh.push({id,src:'bsky',t:p.indexedAt||p.record.createdAt,name:p.author.displayName||a,handle:'@'+(p.author.handle||a),avatar:p.author.avatar,text:tx,title:ex&&ex.title,desc:ex&&ex.description,link:ex&&ex.uri,thumb:(ex&&ex.thumb)||img,dom,url:'https://bsky.app/profile/'+(p.author.handle||a)+'/post/'+p.uri.split('/').pop(),topic:ch==='clima'?'tierra':ch==='es'?classify(full,'tierra'):classify(full,ch),es:ch==='es'||ES_RX.test(tx)})})}catch(e){}}));
+  FEED.bN=jobs.length;FEED.bOk=ok;if(ok){FEED.bT=new Date();LIVE.newsT=FEED.bT;LIVE.ok=true}
+  ingest(fresh);liveStatus()}
+async function mastoLive(){const tags=['cambioclimatico','climatechange','COP31','medioambiente'];let fresh=[],ok=0;
+  await Promise.all(tags.map(async t=>{try{const r=await getJSON('https://mastodon.social/api/v1/timelines/tag/'+t+'?limit=15');ok++;
+    r.forEach(p=>{const id='m'+p.id;if(FEED.items.has(id)||p.sensitive)return;const d=document.createElement('div');d.innerHTML=String(p.content||'').replace(/<br\s*\/?>/g,'\n').replace(/<\/p>/g,'\n\n');const tx=(d.textContent||'').trim();if(!tx)return;
+      const m=(p.media_attachments||[]).find(x=>x.type==='image');const cd=p.card||null;
+      fresh.push({id,src:'masto',t:p.created_at,name:p.account.display_name||p.account.username,handle:'@'+p.account.acct,avatar:p.account.avatar_static||p.account.avatar,text:tx,title:cd&&cd.title,link:cd&&cd.url,thumb:(cd&&cd.image)||(m&&m.preview_url),dom:cd&&cd.provider_name,url:p.url,topic:classify(tx,'tierra'),es:p.language==='es'})})}catch(e){}}));
+  if(ok){FEED.mT=new Date();LIVE.mT=FEED.mT;if(LIVE.ok==null)LIVE.ok=true}
+  ingest(fresh)}
+function ingest(fresh){const uniq=new Map();fresh.forEach(x=>{if(!FEED.items.has(x.id))uniq.set(x.id,x)});
+  // fusiona duplicados del mismo enlace (p. ej. Reuters en dos canales)
+  const links=new Set([...FEED.items.values()].map(x=>x.link).filter(Boolean));
+  const add=[...uniq.values()].filter(x=>{if(x.link){if(links.has(x.link))return false;links.add(x.link)}return true});
+  add.forEach(x=>FEED.items.set(x.id,x));
+  if(FEED.first){if(add.length||FEED.bT||FEED.mT){FEED.first=false}drawFeed(true)}
+  else{const vis=add.filter(match).sort((a,b)=>b.t.localeCompare(a.t));FEED.pending.push(...vis);showPill()}
+  trends();ticker();stat()}
+function match(x){if(!FEED.src[x.src])return false;if(FEED.mode==='live'&&x.src==='fact')return false;if(FEED.mode==='fact'&&x.src!=='fact')return false;
+  if(FEED.topic==='es'){if(!x.es)return false}else if(FEED.topic&&x.topic!==FEED.topic)return false;
+  const hay=(x.text+' '+(x.title||'')+' '+(x.desc||'')+' '+x.name);
+  if(FEED.term&&!FEED.term.test(hay))return false;
+  if(FEED.q&&!hay.toLowerCase().includes(FEED.q))return false;return true}
+const rel=t=>{const s=(Date.now()-new Date(t))/1000;if(s<45)return 'ahora';if(s<3600)return 'hace '+Math.round(s/60)+' min';if(s<86400)return 'hace '+Math.round(s/3600)+' h';return new Date(t).toLocaleDateString('es-ES',{day:'numeric',month:'short',year:s>3e7?'numeric':undefined})};
+const safeU=u=>/^https?:\/\//.test(u||'')?String(u).replace(/"/g,'%22'):'';
+const hue=s=>{let h=0;for(const ch of String(s))h=(h*31+ch.charCodeAt(0))%360;return h};
+function avatar(x){const ini=esc(String(x.name).replace(/[^\p{L}\p{N} ]/gu,'').split(/\s+/).filter(Boolean).slice(0,2).map(w=>w[0]).join('').toUpperCase()||'·');
+  return `<div class="av" style="background:hsl(${hue(x.handle)} 65% 68%)">${ini}${safeU(x.avatar)?`<img src="${safeU(x.avatar)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">`:''}</div>`}
+function postHTML(x,full){const T=TOP_T[x.topic]||TOP_T[''];const lim=full?4000:300;const tx=x.text.length>lim?x.text.slice(0,lim-3)+'…':x.text;
+  const sc=x.src==='bsky'?['bsky','Bluesky']:x.src==='masto'?['masto','Mastodon']:['fact','Verificado'];
+  const share=`https://x.com/intent/post?text=${encodeURIComponent((x.title||x.text).slice(0,200))}&url=${encodeURIComponent(x.link||x.url)}`;
+  const card=x.link&&safeU(x.link)&&x.src!=='fact'?`<a class="lcard" href="${safeU(x.link)}" target="_blank" rel="noopener nofollow">${safeU(x.thumb)?`<img src="${safeU(x.thumb)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">`:''}<div><div class="dm">${esc(x.dom||'')}</div><div class="lt">${esc(x.title||x.link)}</div></div></a>`:'';
+  return `${avatar(x)}<div style="min-width:0"><div class="ptop" style="color:${T[1]}">${T[2]} ${esc(T[0]==='Todo'?'General':T[0])}</div>
+   <div class="ph"><b>${esc(x.name)}</b>${x.src!=='masto'?IC.vf:''}<span class="hd">${esc(x.handle)}</span><span class="hd">·</span><time data-t="${esc(x.t)}">${rel(x.t)}</time><span class="sc ${sc[0]}">${sc[1]}</span></div>
+   ${x.src==='fact'?`<div class="ptitle">${esc(x.title)}</div>`:''}<div class="ptx">${esc(tx)}</div>${card}
+   <div class="pa">${x.src==='fact'?`<a href="${safeU(x.link)}" target="_blank" rel="noopener">${IC.open} Fuente: ${esc(x.dom)}</a><a href="${safeU(x.url)}" target="_blank" rel="noopener">${IC.x} ${esc(x.handle)} en X</a>`:`<a href="${safeU(x.url)}" target="_blank" rel="noopener nofollow">${IC.open} Ver original</a>`}<a href="${share}" target="_blank" rel="noopener">${IC.x} Compartir en X</a><button type="button" data-copy="${esc(x.link||x.url)}">${IC.copy} Copiar enlace</button></div></div>`}
+function li(x,cls){const e=document.createElement('li');e.className='post'+(cls?' '+cls:'');e.dataset.id=x.id;e.tabIndex=0;e.innerHTML=postHTML(x);return e}
+function drawFeed(stream){const L=[...FEED.items.values()].filter(match).sort((a,b)=>b.t.localeCompare(a.t));FEED.pending=[];showPill();
+  const f=$('#feed');if(!f)return;f.innerHTML='';
+  const off=LIVE.ok===false&&FEED.mode!=='fact'?`<li class="offnote">Sin conexión en vivo en este visor: se muestran los hechos verificados. Abre el HTML descargado para ver el feed en directo de Bluesky y Mastodon.</li>`:'';
+  if(off)f.insertAdjacentHTML('beforeend',off);
+  L.slice(0,120).forEach((x,i)=>{const e=li(x,stream&&i<14?'stream':'');if(stream&&i<14)e.style.animationDelay=(i*70)+'ms';f.appendChild(e)});
+  f.insertAdjacentHTML('beforeend',`<li class="feedend">${L.length?`Has llegado al final · ${L.length} publicaciones`:'No hay publicaciones con estos filtros.'}</li>`);
+  topicsUI();stat()}
+function showPill(){const p=$('#newpill');if(!p)return;const n=FEED.pending.length;p.hidden=!n;p.textContent=`↑ ${n} publicaci${n>1?'ones nuevas':'ón nueva'}`;const h=$('#tlh');h&&p.style.setProperty('--npt',(h.offsetHeight+12)+'px')}
+function flushOne(){const tl=$('#tl');if(!FEED.pending.length||!tl)return;if(tl.scrollTop>40&&!FEED.auto)return;
+  const x=FEED.pending.pop();const f=$('#feed');const e=li(x,'enter fresh');const first=f.querySelector('.post');first?f.insertBefore(e,first):f.prepend(e);setTimeout(()=>e.classList.remove('fresh'),9000);showPill();topicsUI()}
+setInterval(()=>{if($('#v-noticias').classList.contains('on'))flushOne()},2600);
+setInterval(()=>document.querySelectorAll('#feed time[data-t]').forEach(t=>t.textContent=rel(t.dataset.t)),30000);
+function stat(){const s=$('#tlstat');if(!s)return;const n=[...FEED.items.values()].filter(x=>x.src!=='fact').length;
+  s.textContent=LIVE.ok===false&&!n?'Sin conexión en vivo · mostrando hechos verificados':`${n} publicaciones en vivo · Bluesky ${FEED.bOk}/${FEED.bN||18} cuentas${FEED.bT?' a las '+hhmm(FEED.bT):''} · Mastodon${FEED.mT?' a las '+hhmm(FEED.mT):' conectando…'}`;
+  $('#ltag')&&($('#ltag').style.background=n?'var(--r)':'#44545c')}
+function topicsUI(){const all=[...FEED.items.values()].filter(x=>FEED.src[x.src]&&(FEED.mode!=='live'||x.src!=='fact')&&(FEED.mode!=='fact'||x.src==='fact'));
+  const cnt=k=>k===''?all.length:k==='es'?all.filter(x=>x.es).length:all.filter(x=>x.topic===k).length;
+  $('#ftopics').innerHTML=Object.entries(TOP_T).map(([k,[t,c,i]])=>`<button type="button" data-k="${k}" aria-pressed="${FEED.topic===k}"><span class="ic" style="background:${c}22;color:${c}">${i}</span>${esc(t)}<span class="ct">${cnt(k)}</span></button>`).join('');
+  $('#ftopics').querySelectorAll('button').forEach(b=>b.onclick=()=>{FEED.topic=b.dataset.k;drawFeed(true);$('#tl').scrollTop=0});
+  $('#fsrc').innerHTML=[['bsky','Bluesky'],['masto','Mastodon'],['fact','Verificados']].map(([k,t])=>`<button type="button" class="chip" data-k="${k}" aria-pressed="${FEED.src[k]}">${FEED.src[k]?'✓ ':''}${t}</button>`).join('');
+  $('#fsrc').querySelectorAll('button').forEach(b=>b.onclick=()=>{FEED.src[b.dataset.k]=!FEED.src[b.dataset.k];drawFeed(true)})}
+function trends(){const L=[...FEED.items.values()];const rows=TERMS.map(([t,r])=>[t,r,L.filter(x=>r.test(x.text+' '+(x.title||'')+' '+(x.desc||''))).length]).filter(r=>r[2]).sort((a,b)=>b[2]-a[2]).slice(0,7);
+  const mx=rows.length?rows[0][2]:1;const el=$('#trend');if(!el)return;
+  $('#trt').textContent=FEED.bT||FEED.mT?hhmm(FEED.bT||FEED.mT):'';
+  el.innerHTML=rows.map(([t,,n],i)=>`<li><button type="button" data-i="${TERMS.findIndex(z=>z[0]===t)}" aria-pressed="${FEED.term===TERMS.find(z=>z[0]===t)[1]}"><div class="tc">${i+1} · Tendencia${FEED.term&&FEED.term.source===TERMS.find(z=>z[0]===t)[1].source?' · filtrando':''}</div><div class="tt">${esc(t)}</div><div class="tc">${n} publicaci${n>1?'ones':'ón'}</div><div class="tb" style="width:${Math.max(8,n/mx*100)}%"></div></button></li>`).join('')||'<li class="note">Sin datos todavía.</li>';
+  el.querySelectorAll('button').forEach(b=>b.onclick=()=>{const r=TERMS[+b.dataset.i][1];FEED.term=FEED.term===r?null:r;drawFeed(true);trends();$('#tl').scrollTop=0})}
+let tkSig='';function ticker(){const L=[...FEED.items.values()].filter(x=>x.src!=='fact').sort((a,b)=>b.t.localeCompare(a.t)).slice(0,14);
+  const air=ALL.filter(c=>LIVE.air[c.city]).sort((a,b)=>LIVE.air[b.city].pm-LIVE.air[a.city].pm).slice(0,4);
+  const items=[...air.map(c=>`<span class="it"><b>AIRE AHORA</b>${esc(c.es)}: <span style="color:${aqiCol(LIVE.air[c.city].pm)};font-weight:700">${nf(LIVE.air[c.city].pm,0)} µg/m³</span></span>`),
+    ...(L.length?L:factItems().slice(0,8)).map(x=>`<a href="${safeU(x.src==='fact'?x.link:x.url)}" target="_blank" rel="noopener nofollow"><b>${esc(x.src==='fact'?'VERIFICADO':x.name.toUpperCase().slice(0,22))}</b>${esc((x.title||x.text).replace(/\s+/g,' ').slice(0,120))}</a>`)];
+  const sig=items.join('');if(sig===tkSig)return;tkSig=sig;const tk=$('#tk');tk.innerHTML=sig+sig;tk.style.setProperty('--tkd',Math.max(60,items.length*9)+'s')}
+function openPost(id){const x=FEED.items.get(id);if(!x)return;const d=$('#pd');$('#pdb').innerHTML=`<div class="post" style="cursor:default;border:0;padding:0">${postHTML(x,true)}</div>${x.desc?`<p class="note" style="margin-top:12px">${esc(x.desc)}</p>`:''}<p class="note" style="margin-top:12px">Publicado el ${new Date(x.t).toLocaleString('es-ES',{dateStyle:'long',timeStyle:'short'})}. ${x.src==='masto'?'Conversación pública: no verificada.':x.src==='bsky'?'Publicación de la cuenta oficial del medio o institución en Bluesky.':'Hecho contrastado con su fuente original.'}</p>`;
+  d.showModal?d.showModal():d.setAttribute('open','')}
+function feedUI(){if(feedUI.done){drawFeed(false);return}feedUI.done=1;
+  const tl=$('#tl'),f=$('#feed');
+  f.addEventListener('click',e=>{const c=e.target.closest('[data-copy]');if(c){e.stopPropagation();navigator.clipboard&&navigator.clipboard.writeText(c.dataset.copy).then(()=>{c.lastChild.textContent=' Copiado';setTimeout(()=>c.lastChild.textContent=' Copiar enlace',1500)}).catch(()=>{});return}
+    if(e.target.closest('a'))return;const p=e.target.closest('.post');p&&openPost(p.dataset.id)});
+  f.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.classList.contains('post'))openPost(e.target.dataset.id)});
+  $('#pdx').onclick=()=>$('#pd').close();$('#pd').addEventListener('click',e=>{if(e.target.id==='pd')$('#pd').close()});
+  $('#ttabs').querySelectorAll('button').forEach(b=>b.onclick=()=>{FEED.mode=b.dataset.m;$('#ttabs').querySelectorAll('button').forEach(z=>z.setAttribute('aria-selected',z===b));drawFeed(true);tl.scrollTop=0});
+  let qt;$('#fq').addEventListener('input',e=>{clearTimeout(qt);qt=setTimeout(()=>{FEED.q=e.target.value.trim().toLowerCase();drawFeed(false)},200)});
+  $('#newpill').onclick=()=>{tl.scrollTo({top:0,behavior:'smooth'});while(FEED.pending.length)flushOne()};
+  const ab=$('#autob');const setA=()=>{ab.setAttribute('aria-pressed',FEED.auto);ab.textContent=FEED.auto?'❚❚ Pausar directo':'▶ Reanudar directo'};setA();ab.onclick=()=>{FEED.auto=!FEED.auto;setA()};
+  let hover=false,wait=0,acc=0;tl.addEventListener('pointerenter',()=>hover=true);tl.addEventListener('pointerleave',()=>hover=false);
+  ['wheel','touchstart'].forEach(ev=>tl.addEventListener(ev,()=>{wait=performance.now()+6000},{passive:true}));
+  (function step(){requestAnimationFrame(step);if(!FEED.auto||hover||!$('#v-noticias').classList.contains('on')||$('#pd').open||document.activeElement&&tl.contains(document.activeElement)&&document.activeElement!==tl&&document.activeElement.matches(':focus-visible'))return;
+    const now=performance.now();if(now<wait)return;
+    if(tl.scrollTop+tl.clientHeight>=tl.scrollHeight-2){wait=now+4000;setTimeout(()=>tl.scrollTo({top:0,behavior:'smooth'}),3500);return}
+    acc+=0.45;if(acc>=1){tl.scrollTop+=Math.floor(acc);acc-=Math.floor(acc)}})();
+  topicsUI();trends();drawFeed(true)}
+function startLive(){airLive();setInterval(airLive,10*60*1000);
+  bskyAll();setInterval(bskyAll,3*60*1000);
+  mastoLive();setInterval(mastoLive,2*60*1000);
+  ticker();
+  setTimeout(()=>{if(LIVE.ok==null)LIVE.ok=false;liveStatus();refreshLive();FEED.first=false;if(feedUI.done)drawFeed(false);stat();ticker()},12000)}
+$('#ccol').onchange=()=>{if(globe)globe.pointColor(globe.pointColor())};
+
+function route(){const v=(location.hash||'#globo').slice(1);const ok=['globo','mundo','paises','ciudades','continentes','noticias','metodologia'].includes(v)?v:'globo';
+  document.querySelectorAll('.view').forEach(s=>s.classList.toggle('on',s.id==='v-'+ok));
+  document.querySelectorAll('nav a').forEach(a=>a.toggleAttribute('aria-current',a.dataset.v===ok)&&a.setAttribute('aria-current','page'));
+  if(ok==='mundo'&&D&&worldDirty){worldDirty=false;requestAnimationFrame(world)}
+  if(ok==='paises'&&D&&paisesDirty){paisesDirty=false;requestAnimationFrame(paises)}
+  if(ok==='noticias')noticias();setHH()
+  if(ok==='ciudades'&&WC.length&&wcDirty){wcDirty=false;requestAnimationFrame(ciudades)}
+  if(ok==='ciudades'&&WC.length)m5();
+  if(ok==='continentes'&&D&&contDirty){contDirty=false;requestAnimationFrame(continentes)}
+  if(ok==='mundo'&&D)g9()}
+function setHH(){const h=$('#top').offsetHeight,t=$('#ticker').offsetHeight;const r=document.documentElement.style;r.setProperty('--th',h+'px');r.setProperty('--hh',(h+t)+'px')}
+addEventListener('resize',setHH);new ResizeObserver(setHH).observe($('#top'));
+document.querySelectorAll('.box h3').forEach(h=>{const n=h.firstChild;if(n&&n.nodeType===3){const m=n.data.match(/^([GW]\d+) · /);if(m){n.data=n.data.slice(m[0].length);h.insertAdjacentHTML('afterbegin',`<span class="tag">${m[1]}</span>`)}}});
+addEventListener('hashchange',route);route();
+
+$('#sel').onchange=colorGlobe;
+$('#cset').onchange=()=>{if(globe){const v=$('#cset').value;globe.pointsMerge(v==='wall').pointRadius(v[0]==='w'?(v==='wall'?0.12:0.18):0.28).pointsData(shownCities()).ringsData(shownCities().slice(0,10));legend()}};
+$('#q').addEventListener('change',e=>{const q=e.target.value.trim().toLowerCase();if(!q)return;
+  if(q.includes(' · ')){const [cn,co]=q.split(' · ');const w=WC.find(z=>z.n.toLowerCase()===cn&&String(z.cn).toLowerCase()===co);if(w){showWorldCity(w);return}}
+  const c=ALL.find(z=>z.es.toLowerCase()===q||z.city.toLowerCase()===q);if(c){showCity(c);return}
+  const k=CTRY.find(z=>cname(z).toLowerCase()===q)||CTRY.find(z=>cname(z).toLowerCase().includes(q));if(k){showCountry(k.iso);flyTo(k.iso);return}
+  const c2=ALL.find(z=>z.es.toLowerCase().includes(q));if(c2){showCity(c2);return}
+  const w2=WC.find(z=>z.n.toLowerCase()===q)||WC.find(z=>z.n.toLowerCase().includes(q));if(w2)showWorldCity(w2)});
+
+Promise.all([fetch('data.json').then(r=>r.json()),fetch('countries.geojson').then(r=>r.json())]).then(([d,g])=>{
+  D=d;GEO=g;ALL=d.cities;rank();
+  lead.textContent=`De ${ALL.length} grandes ciudades con el aire más contaminado del planeta, estas 50 combinan peor aire, energía más sucia y menos capacidad ambiental. Datos de 2019 a 2025.`;
+  $('#dl').innerHTML=ALL.map(c=>`<option value="${esc(c.es)}">`).join('')+CTRY.map(c=>`<option value="${esc(cname(c))}">`).join('');
+  home();meth();startLive();
+  if(typeof Globe==='undefined'){$('#globe').innerHTML='<p style="padding:80px 20px">No se pudo cargar la librería del globo. La lista y las gráficas siguen disponibles.</p>'}else initGlobe();
+  if($('#v-mundo').classList.contains('on')){worldDirty=false;world()}
+  if($('#v-paises').classList.contains('on')){paisesDirty=false;paises()}
+  if($('#v-continentes').classList.contains('on')){contDirty=false;continentes()}
+  (window.__WC?Promise.resolve(window.__WC):fetch('ciudades_mundo.json').then(r=>r.json())).then(loadWC).catch(e=>{$('#wclead').textContent='No se pudieron cargar las ciudades del mundo: '+e.message});
+}).catch(e=>{lead.textContent='No se pudieron cargar los datos: '+e.message});
+}
+</script>
+</body>
+</html>

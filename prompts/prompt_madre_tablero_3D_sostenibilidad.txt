@@ -1,0 +1,493 @@
+=====================================================================
+PROMPT MADRE
+Tablero web interactivo: "Globo de la (In)sostenibilidad Urbana"
+Globo terráqueo 3D con las 50 ciudades menos sostenibles del mundo
+Versión 1.0 · Redactado el 5 de diciembre de 2026 · Idioma: español
+=====================================================================
+
+CÓMO USAR ESTE DOCUMENTO
+Copia todo el texto a partir de la sección 1 y pégalo como instrucción
+inicial a un asistente de programación (o entrégalo a un equipo de
+desarrollo). Está escrito en segunda persona, dirigido a quien construirá
+la aplicación. Las secciones 4 y 5 (fuentes e indicadores) son
+obligatorias: ningún dato mostrado en la app puede salir de otro lugar.
+
+---------------------------------------------------------------------
+1. ROL Y OBJETIVO
+---------------------------------------------------------------------
+Actúa como un equipo senior formado por: ingeniero full-stack con
+experiencia en visualización 3D (WebGL/Three.js), ingeniero de datos
+ambientales y diseñador UX de tableros. Tu misión es construir una
+aplicación web que funcione como tablero de consulta pública y educativa.
+
+La aplicación debe:
+  a) Mostrar el planeta Tierra como un globo 3D interactivo (rotar,
+     acercar, alejar, hacer clic).
+  b) Pintar cada país según su desempeño ambiental y marcar sobre el
+     globo las 50 ciudades MENOS sostenibles del mundo, calculadas con
+     datos reales y citables.
+  c) Al seleccionar una ciudad o un país, abrir un panel lateral
+     ("paleta de información") con cuánto contamina, qué indicadores
+     tiene y si se clasifica como Sostenible, En transición o No
+     sostenible.
+  d) Incluir barras y gráficas que expliquen cómo se comporta el mundo
+     en 4 aspectos de CONTAMINACIÓN y 4 aspectos de SOSTENIBILIDAD.
+  e) Citar la fuente, el año y el enlace de cada cifra mostrada.
+
+Principio rector: VERACIDAD. Nunca inventes, redondees sin avisar ni
+"rellenes" datos. Si un dato no existe para una ciudad, se muestra
+"Sin dato" y esa ciudad se trata según la regla de cobertura (sección 6).
+
+---------------------------------------------------------------------
+2. ALCANCE
+---------------------------------------------------------------------
+Incluido en la versión 1 (MVP):
+  - Globo 3D con países coloreados (coropleta) y 50 ciudades marcadas.
+  - Panel lateral de ciudad y de país.
+  - Vista "Mundo" con gráficas comparativas.
+  - Filtros por indicador, región y nivel de clasificación.
+  - Página "Metodología y fuentes".
+  - Pipeline de datos reproducible que genera los archivos JSON.
+  - Diseño adaptable (escritorio y móvil) en español.
+
+Fuera de alcance en la v1: cuentas de usuario, edición de datos por
+usuarios, datos en tiempo real obligatorios (son opcionales, sección 4.3).
+
+---------------------------------------------------------------------
+3. PÚBLICO Y CASOS DE USO
+---------------------------------------------------------------------
+Público: estudiantes, docentes, periodistas, ONG, funcionarios públicos
+y ciudadanía general. Lectura en menos de 10 segundos de la idea clave.
+
+Casos de uso:
+  1. "Quiero ver dónde están las ciudades menos sostenibles": abro la
+     app, el globo gira lento y muestra 50 marcadores rojos/naranjas.
+  2. "Quiero saber cuánto contamina Delhi": clic en el marcador, se abre
+     el panel con PM2.5, NO2, CO2, residuos y su clasificación.
+  3. "Quiero comparar Asia del Sur con Europa": vista Mundo, gráficas
+     de barras por región.
+  4. "Quiero saber de dónde salen los datos": cada cifra tiene un ícono
+     (i) con fuente, año y enlace.
+
+---------------------------------------------------------------------
+4. FUENTES DE DATOS REALES Y CITABLES (OBLIGATORIAS)
+---------------------------------------------------------------------
+Usa SOLO estas fuentes. Guarda para cada valor: fuente, versión, año del
+dato, enlace y fecha de descarga. Respeta los términos de uso de cada
+una; si una fuente no permite redistribuir sus datos, muestra el valor
+con su cita y enlace, y no publiques el archivo bruto.
+
+4.1 Contaminación del aire
+  [F1] OMS – WHO Ambient Air Quality Database, V8.0 (junio 2026).
+       8.024 asentamientos en 127 países, medias anuales de PM2.5, PM10
+       y NO2, periodo 2010–2024. Formato Excel.
+       https://www.who.int/publications/m/item/who-ambient-air-quality-database-(update-jun-2026)
+       Portal: https://www.who.int/data/gho/data/themes/air-pollution/who-air-quality-database
+       -> FUENTE PRINCIPAL para PM2.5 y NO2 (oficial, descargable).
+
+  [F2] IQAir – 2025 World Air Quality Report (publicado el 24/03/2026).
+       9.446 ciudades en 143 países. Solo el 14 % de las ciudades cumple
+       la guía anual de la OMS (5 µg/m³). Ciudad más contaminada: Loni
+       (India) con 112,5 µg/m³. Países más contaminados: Pakistán 67,3;
+       Bangladés 66,1; Tayikistán 57,3; Chad 53,6; RD Congo 50,2 µg/m³.
+       https://www.iqair.com/newsroom/waqr-2025-pr
+       https://www.iqair.com/world-air-quality-report
+       -> Fuente COMPLEMENTARIA para PM2.5 de 2025 (más reciente que la
+          OMS). Verifica sus términos de uso antes de redistribuir.
+
+  [F3] Guías de calidad del aire de la OMS (2021): PM2.5 anual 5 µg/m³;
+       NO2 anual 10 µg/m³. Úsalas como líneas de referencia en gráficas.
+       https://www.who.int/publications/i/item/9789240034228
+
+  [F4] OpenAQ API v3 (opcional, para un widget de "dato en vivo").
+       https://docs.openaq.org/
+
+4.2 Emisiones, residuos y contexto urbano
+  [F5] EDGAR (Comisión Europea, JRC) – Emisiones en áreas urbanas,
+       v2024. CO2, GEI totales, NOx y PM2.5 por centro urbano y sector;
+       años 1975–2022. Formato XLSX.
+       https://edgar.jrc.ec.europa.eu/dataset_ucdb
+       Cita: Crippa, M. et al., "EDGAR_emissions_urban_areas", European
+       Commission, JRC. http://data.europa.eu/89h/c0c49cd7-4a80-4a94-8c34-375289c12b2d
+
+  [F6] GHSL Urban Centre Database R2024A v1.1 (Copernicus / JRC, 2025).
+       Más de 10.000 centros urbanos con población, superficie,
+       verdor, clima y otros atributos. CSV, Excel y GeoPackage.
+       https://human-settlement.emergency.copernicus.eu/ghs_ucdb_2024.php
+       Documentación: https://human-settlement.emergency.copernicus.eu/documents/GHSL_UCDB_R2024.pdf
+       -> TABLA MAESTRA de ciudades (ID, nombre, país, coordenadas,
+          población) y fuente del indicador de verdor urbano.
+
+  [F7] Banco Mundial – What a Waste 3.0 (2026). Datos de 217 países y
+       262 ciudades. 2.560 millones de toneladas de residuos en 2022;
+       3.860 millones proyectadas para 2050.
+       https://www.worldbank.org/en/publication/what-a-waste
+       Base de datos: https://datacatalog.worldbank.org/search/dataset/0039597/what-a-waste-global-database
+       Interactivo: https://data360.worldbank.org/en/dataset/WB_WAW
+
+  [F8] Climate TRACE (opcional, para contrastar emisiones urbanas).
+       https://climatetrace.org/data
+
+4.3 Sostenibilidad y desempeño ambiental
+  [F9]  WRI Aqueduct 4.0 – Estrés hídrico de referencia (escala 0–5).
+        https://www.wri.org/data/aqueduct-global-maps-40-data
+        Ranking por país: https://www.wri.org/data/aqueduct-40-country-rankings
+
+  [F10] Banco Mundial – World Development Indicators (API abierta).
+        Indicador EG.FEC.RNEW.ZS: % de energía renovable en el consumo
+        final de energía (nivel país).
+        https://data.worldbank.org/indicator/EG.FEC.RNEW.ZS
+        API: https://api.worldbank.org/v2/country/all/indicator/EG.FEC.RNEW.ZS?format=json
+
+  [F11] Yale EPI 2024 – Índice de Desempeño Ambiental: 180 países,
+        58 indicadores, 11 categorías (Estonia ocupa el 1.er lugar).
+        https://epi.yale.edu/   ·  https://epi.yale.edu/about-epi
+        -> Colorea los PAÍSES del globo (coropleta).
+
+  [F12] Arcadis Sustainable Cities Index 2024: 100 ciudades, 67
+        métricas, pilares Planeta, Personas, Beneficio y Progreso
+        (Ámsterdam en 1.er lugar). Úsalo como contraste/validación para
+        las ciudades que aparezcan en él; NO como fuente del ranking
+        (solo cubre 100 ciudades, mayormente de altos ingresos).
+        https://www.arcadis.com/en/insights/sustainable-cities-index-2024/
+
+  [F13] C40 Cities – Inventarios de GEI de ciudades miembro (contraste
+        opcional). https://www.c40knowledgehub.org/
+
+Fuentes NO admitidas como dato principal: Numbeo y rankings de blogs o
+agregadores (World Population Review, etc.), porque se basan en
+encuestas de percepción o copian a terceros. Pueden citarse solo como
+"percepción ciudadana" y separadas visualmente.
+
+---------------------------------------------------------------------
+5. LOS 4 + 4 INDICADORES CLAVE
+---------------------------------------------------------------------
+EJE A · CONTAMINACIÓN (cuánto contamina la ciudad)
+  A1. Partículas finas PM2.5 (µg/m³, media anual)
+      Fuente: [F1] OMS; si hay dato 2025, [F2] IQAir. Referencia: 5.
+      Por qué: principal factor ambiental de muerte prematura.
+  A2. Dióxido de nitrógeno NO2 (µg/m³, media anual)
+      Fuente: [F1] OMS. Referencia: 10. Por qué: tráfico y combustión.
+  A3. Emisiones de gases de efecto invernadero (t CO2e por habitante y
+      total en Mt CO2e, año 2022)
+      Fuente: [F5] EDGAR urbano v2024; población de [F6].
+      Por qué: contribución al cambio climático.
+  A4. Residuos sólidos municipales (kg/hab/día) y % de residuos con
+      disposición inadecuada (vertedero abierto o quema)
+      Fuente: [F7] What a Waste 3.0 (ciudad si existe; si no, valor del
+      país marcado como "estimación nacional").
+
+EJE B · SOSTENIBILIDAD (cuánta capacidad tiene para sostenerse)
+  B1. Verdor urbano (índice de vegetación / % de área verde del centro
+      urbano). Fuente: [F6] GHSL UCDB. Más alto = mejor.
+  B2. Estrés hídrico (0–5). Fuente: [F9] Aqueduct 4.0. Más bajo = mejor.
+  B3. Energía renovable (% del consumo final, nivel país).
+      Fuente: [F10] Banco Mundial. Más alto = mejor. Etiquétalo como
+      "indicador nacional aplicado a la ciudad".
+  B4. Desempeño ambiental del país (puntaje EPI 0–100).
+      Fuente: [F11] Yale EPI 2024. Más alto = mejor. Si la ciudad está
+      en Arcadis [F12], muestra también su puesto como dato adicional.
+
+Para cada indicador guarda: valor, unidad, año, fuente, enlace, nivel
+del dato ("ciudad" o "país") y si es estimación.
+
+---------------------------------------------------------------------
+6. METODOLOGÍA: ÍNDICE DE INSOSTENIBILIDAD URBANA (IIU) Y TOP 50
+---------------------------------------------------------------------
+6.1 Universo de ciudades
+  - Parte de GHSL UCDB [F6]. Incluye centros urbanos con 1 millón de
+    habitantes o más (para ser comparables y tener datos).
+  - Une las fuentes por coordenadas (radio máximo de 25 km) y nombre
+    normalizado; guarda la tabla de correspondencias y revísala a mano
+    para las 50 finales.
+
+6.2 Regla de cobertura
+  - Una ciudad entra al ranking solo si tiene al menos 6 de los 8
+    indicadores, incluyendo obligatoriamente A1 (PM2.5) y A3 (GEI).
+  - Los faltantes NO se imputan en el ranking: el IIU se recalcula con
+    los pesos de los indicadores disponibles y la ciudad se marca con
+    "cobertura parcial".
+
+6.3 Normalización (0 = mejor, 100 = peor)
+  - Recorta valores extremos a los percentiles 2,5 y 97,5 del universo.
+  - Escala min-max a 0–100. Para B1, B3 y B4 (más alto = mejor)
+    invierte la escala: 100 − valor normalizado.
+
+6.4 Pesos
+  - Eje Contaminación = 50 % (A1 15 %, A2 10 %, A3 15 %, A4 10 %).
+  - Eje Sostenibilidad = 50 % (B1 12,5 %, B2 12,5 %, B3 12,5 %, B4 12,5 %).
+  - IIU = suma ponderada. Muestra también los subíndices de cada eje.
+  - Añade en la página de Metodología un control para que el usuario
+    cambie pesos y vea cómo cambia el ranking (análisis de sensibilidad).
+
+6.5 Ranking
+  - Ordena por IIU descendente y toma las 50 primeras.
+  - Si una sola nación acapara más de 15 lugares, muéstralo tal cual
+    (es un hallazgo real), pero ofrece el filtro "máximo N por país".
+
+6.6 Clasificación (semáforo), aplicada a cada indicador y al IIU
+  - Sostenible (verde)        : IIU < 40
+  - En transición (ámbar)     : 40 ≤ IIU < 65
+  - No sostenible (rojo)      : IIU ≥ 65
+  Para PM2.5 y NO2 usa además los umbrales de la OMS [F3]:
+    PM2.5 ≤ 5 verde · 5–35 ámbar · > 35 rojo (35 = meta intermedia 1).
+    NO2 ≤ 10 verde · 10–40 ámbar · > 40 rojo (40 = meta intermedia 1).
+  Documenta los umbrales en la página de Metodología.
+
+6.7 Reproducibilidad
+  - Todo el cálculo vive en scripts (Python + pandas o Node) dentro de
+    /data-pipeline, con un README y un archivo de versiones de fuentes.
+  - El pipeline produce /public/data/*.json; la app web nunca calcula
+    el ranking en el navegador a partir de datos brutos.
+
+---------------------------------------------------------------------
+7. ESQUEMA DE DATOS (JSON)
+---------------------------------------------------------------------
+/public/data/cities_top50.json
+[
+  {
+    "id": "ghsl_12345",
+    "rank": 1,
+    "name": "Nombre de la ciudad",
+    "country_iso3": "IND",
+    "country_name": "India",
+    "region": "Asia meridional",
+    "lat": 28.61,
+    "lon": 77.21,
+    "population": 30000000,
+    "iiu": 87.4,
+    "iiu_pollution": 91.2,
+    "iiu_sustainability": 83.6,
+    "classification": "no_sostenible",
+    "coverage": "completa",
+    "indicators": {
+      "pm25":        {"value": 0, "unit": "µg/m³", "year": 2024, "level": "ciudad", "estimate": false, "source_id": "F1", "status": "rojo"},
+      "no2":         {"value": 0, "unit": "µg/m³", "year": 2024, "level": "ciudad", "estimate": false, "source_id": "F1", "status": "rojo"},
+      "ghg_pc":      {"value": 0, "unit": "t CO2e/hab", "year": 2022, "level": "ciudad", "estimate": false, "source_id": "F5", "status": "ambar"},
+      "ghg_total":   {"value": 0, "unit": "Mt CO2e", "year": 2022, "level": "ciudad", "estimate": false, "source_id": "F5"},
+      "waste_pc":    {"value": 0, "unit": "kg/hab/día", "year": 2022, "level": "pais", "estimate": true, "source_id": "F7", "status": "ambar"},
+      "waste_mismanaged_pct": {"value": 0, "unit": "%", "year": 2022, "level": "pais", "estimate": true, "source_id": "F7"},
+      "greenness":   {"value": 0, "unit": "índice", "year": 2020, "level": "ciudad", "estimate": false, "source_id": "F6", "status": "rojo"},
+      "water_stress":{"value": 0, "unit": "0-5", "year": 2019, "level": "ciudad", "estimate": false, "source_id": "F9", "status": "rojo"},
+      "renewables_pct": {"value": 0, "unit": "%", "year": 2021, "level": "pais", "estimate": false, "source_id": "F10", "status": "ambar"},
+      "epi_score":   {"value": 0, "unit": "0-100", "year": 2024, "level": "pais", "estimate": false, "source_id": "F11", "status": "rojo"}
+    },
+    "history_pm25": [{"year": 2018, "value": 0}, {"year": 2024, "value": 0}],
+    "arcadis_rank": null
+  }
+]
+(Los valores 0 son marcadores de posición: el pipeline los reemplaza con
+datos reales. Los años son ilustrativos; usa el año real de cada dato.)
+
+/public/data/countries.json
+  { "iso3", "name", "region", "epi_score", "pm25_country", "renewables_pct",
+    "water_stress_country", "waste_pc", "cities_in_top50": n, "sources": [...] }
+
+/public/data/sources.json
+  [{ "id": "F1", "name", "publisher", "version", "year", "url",
+     "license_note", "downloaded_at" }]
+
+/public/data/world_summary.json
+  Agregados por región y mundiales para las gráficas (medias ponderadas
+  por población, conteos por clasificación, etc.).
+
+Geometría de países: Natural Earth 1:110m (dominio público)
+https://www.naturalearthdata.com/  (convertir a GeoJSON/TopoJSON).
+
+---------------------------------------------------------------------
+8. STACK TECNOLÓGICO SUGERIDO
+---------------------------------------------------------------------
+  - Framework: React 18 + Vite + TypeScript.
+  - Globo 3D: react-globe.gl / globe.gl (sobre Three.js) por su soporte
+    nativo de polígonos (países), puntos/barras 3D, etiquetas, anillos y
+    arcos. https://github.com/vasturiano/globe.gl
+    Alternativa si se necesita terreno y precisión geoespacial:
+    CesiumJS (https://cesium.com/platform/cesiumjs/).
+  - Gráficas: Apache ECharts (o Recharts). Una sola librería en toda la
+    app.
+  - Estado: Zustand. Estilos: Tailwind CSS.
+  - Pipeline de datos: Python 3.11 + pandas + geopandas.
+  - Pruebas: Vitest + Testing Library; Playwright para extremo a extremo.
+  - Despliegue: sitio estático (Netlify, Vercel o GitHub Pages).
+  - Sin backend en la v1: todo es JSON estático versionado.
+
+---------------------------------------------------------------------
+9. DISEÑO Y EXPERIENCIA DE USUARIO
+---------------------------------------------------------------------
+9.1 Estructura de pantalla (escritorio)
+  - Barra superior: título, buscador de ciudad/país, selector de
+    indicador ("Ver globo por: IIU | PM2.5 | NO2 | GEI | Residuos |
+    Verdor | Agua | Renovables | EPI"), botón "Metodología y fuentes".
+  - Centro (≈65 % del ancho): globo 3D sobre fondo oscuro, con
+    atmósfera suave y rotación automática lenta que se detiene al
+    interactuar.
+  - Derecha (≈35 %): panel lateral ("paleta") plegable.
+  - Abajo: franja con leyenda del semáforo y escala de color.
+  - En móvil: el panel se convierte en hoja inferior deslizable.
+
+9.2 El globo
+  - Países coloreados por el indicador elegido (escala secuencial para
+    contaminación; escala divergente verde-ámbar-rojo para la
+    clasificación). Países sin dato en gris rayado.
+  - Las 50 ciudades como barras/columnas 3D cuya ALTURA = IIU y cuyo
+    COLOR = clasificación. Anillos pulsantes en las 10 primeras.
+  - Hover: tooltip con nombre, país, puesto y IIU.
+  - Clic en ciudad: el globo vuela suavemente hasta ella y abre el panel.
+  - Clic en país: abre el panel de país con sus ciudades del top 50.
+
+9.3 Panel lateral de CIUDAD
+  1. Encabezado: puesto (#n de 50), nombre, país, bandera, población.
+  2. Insignia grande de clasificación (Sostenible / En transición /
+     No sostenible) y el IIU 0–100 con medidor semicircular.
+  3. Bloque "Cuánto contamina": 4 tarjetas (A1–A4) con valor, unidad,
+     año, semáforo y comparación ("21 veces la guía de la OMS").
+  4. Bloque "Qué tan sostenible es": 4 tarjetas (B1–B4).
+  5. Gráfica de radar con los 8 indicadores normalizados vs. el
+     promedio mundial del universo.
+  6. Barras horizontales: la ciudad vs. promedio de su región y del
+     mundo para el indicador elegido.
+  7. Línea de tendencia de PM2.5 (si hay serie histórica).
+  8. "Fuentes de esta ficha": lista con enlaces.
+
+9.4 Panel lateral de PAÍS
+  - Puntaje EPI, PM2.5 nacional, renovables, estrés hídrico, residuos.
+  - Lista de sus ciudades en el top 50 con mini-barras del IIU.
+
+9.5 Vista "Mundo" (pestaña o botón "Entender el mundo")
+  Gráficas mínimas obligatorias:
+  G1. Barras horizontales: las 50 ciudades ordenadas por IIU, con
+      barra apilada Contaminación vs. Sostenibilidad.
+  G2. Barras por región: PM2.5 medio ponderado por población, con línea
+      de referencia OMS (5 µg/m³).
+  G3. Dispersión: GEI per cápita (eje X) vs. PM2.5 (eje Y), tamaño =
+      población, color = clasificación.
+  G4. Barras: número de ciudades del top 50 por país.
+  G5. Pequeños múltiplos: los 4 indicadores de contaminación por región.
+  G6. Pequeños múltiplos: los 4 indicadores de sostenibilidad por región.
+  G7. Dona/barras: proporción de las 50 en cada clasificación.
+  G8. Tarjetas de cifras clave del mundo con su cita, por ejemplo:
+      "Solo el 14 % de 9.446 ciudades cumple la guía de PM2.5 de la
+      OMS (IQAir 2025)".
+
+9.6 Estilo visual
+  - Tema oscuro por defecto (el globo resalta), con modo claro.
+  - Paleta semáforo accesible para daltonismo (verde azulado #1B9E77,
+    ámbar #E6A100, rojo #D7301F) siempre acompañada de ícono o texto.
+  - Tipografía sans legible (Inter o similar), números tabulares.
+  - Contraste AA (WCAG 2.1) en textos y controles.
+  - Cada cifra lleva un ícono (i) con fuente, año, nivel del dato y
+    enlace.
+
+9.7 Accesibilidad e idioma
+  - Todo en español; formato numérico es-ES/es-419 (coma decimal).
+  - Navegación con teclado: Tab recorre la lista de las 50 ciudades
+    (lista accesible paralela al globo).
+  - Texto alternativo y tabla de datos descargable (CSV) por gráfica.
+  - Respeta "prefers-reduced-motion" (sin rotación automática).
+
+---------------------------------------------------------------------
+10. RENDIMIENTO
+---------------------------------------------------------------------
+  - Carga inicial < 3 s en conexión 4G; globo a ≥ 45 fps en un portátil
+    medio.
+  - Geometría de países simplificada (TopoJSON ≤ 500 KB).
+  - Carga diferida de la vista Mundo y de la librería de gráficas.
+  - Textura del globo comprimida (≤ 1 MB) o globo estilizado sin
+    textura.
+
+---------------------------------------------------------------------
+11. ESTRUCTURA DEL PROYECTO
+---------------------------------------------------------------------
+/data-pipeline
+   /raw            (descargas originales, no versionadas si su
+                    licencia no lo permite)
+   /scripts        01_descargar.py, 02_unir.py, 03_normalizar.py,
+                   04_indice.py, 05_exportar.py
+   sources.yaml    (URL, versión, fecha de descarga, licencia)
+   README.md
+/public/data       (JSON finales)
+/src
+   /components     Globe, SidePanel, CityCard, CountryCard,
+                   IndicatorCard, Charts/*, Legend, SearchBar
+   /pages          Home, World, Methodology
+   /store          useAppStore.ts
+   /lib            formatters.ts, scales.ts, types.ts
+/tests
+
+---------------------------------------------------------------------
+12. CRITERIOS DE ACEPTACIÓN
+---------------------------------------------------------------------
+Datos
+  [ ] Las 50 ciudades salen del pipeline, no de una lista escrita a mano.
+  [ ] Cada valor mostrado tiene fuente, año, nivel (ciudad/país) y
+      enlace accesibles desde la interfaz.
+  [ ] No hay valores imputados en el ranking; los faltantes dicen
+      "Sin dato" y la ciudad muestra "cobertura parcial".
+  [ ] El pipeline se ejecuta de cero con un solo comando y produce los
+      mismos JSON (prueba de reproducibilidad).
+  [ ] Verificación manual: para 5 ciudades al azar, los valores de PM2.5
+      y GEI coinciden con la fuente original.
+
+Globo
+  [ ] Se puede rotar, hacer zoom y clic con ratón y táctil.
+  [ ] Se ven las 50 ciudades con altura según IIU y color según
+      clasificación; los países se colorean por el indicador elegido.
+  [ ] Al hacer clic en una ciudad, el globo vuela a ella y abre su panel
+      en menos de 500 ms.
+
+Panel y gráficas
+  [ ] El panel de ciudad muestra los 8 indicadores (4 de contaminación
+      y 4 de sostenibilidad), el IIU y la clasificación.
+  [ ] La vista Mundo incluye al menos las gráficas G1 a G8.
+  [ ] Las líneas de referencia de la OMS aparecen en las gráficas de
+      PM2.5 y NO2.
+
+Calidad
+  [ ] Lighthouse: Rendimiento ≥ 80, Accesibilidad ≥ 90 en escritorio.
+  [ ] Funciona en Chrome, Firefox, Safari y Edge actuales, y en móvil.
+  [ ] Pruebas unitarias del cálculo del IIU (normalización, inversión de
+      escala, pesos, cobertura) con al menos 90 % de cobertura del
+      módulo.
+  [ ] Página de Metodología con fórmula, pesos, umbrales, limitaciones
+      y lista completa de fuentes.
+
+---------------------------------------------------------------------
+13. LIMITACIONES QUE LA APP DEBE DECLARAR
+---------------------------------------------------------------------
+  - Los años de los datos difieren entre fuentes (2019–2025); se muestra
+    siempre el año de cada cifra.
+  - Algunos indicadores son nacionales aplicados a la ciudad (B3, B4 y a
+    veces A4).
+  - Los sensores de calidad del aire no cubren igual a todos los países;
+    hay ciudades muy contaminadas sin monitoreo que no pueden aparecer.
+  - "Menos sostenible" significa "peor puntuación en este índice", no un
+    juicio sobre sus habitantes.
+
+---------------------------------------------------------------------
+14. PLAN DE TRABAJO POR FASES
+---------------------------------------------------------------------
+  Fase 1 – Datos: descargar fuentes, unir, calcular IIU, exportar JSON,
+           revisar a mano las 50 ciudades.
+  Fase 2 – Globo: países coloreados, marcadores 3D, interacción.
+  Fase 3 – Panel lateral de ciudad y país.
+  Fase 4 – Vista Mundo con gráficas G1–G8.
+  Fase 5 – Metodología, accesibilidad, rendimiento, pruebas, despliegue.
+Al terminar cada fase, muestra lo construido y la lista de criterios
+cumplidos antes de pasar a la siguiente.
+
+---------------------------------------------------------------------
+15. INSTRUCCIONES FINALES PARA EL ASISTENTE / EQUIPO
+---------------------------------------------------------------------
+  - Antes de programar, confirma que puedes descargar cada fuente y
+    registra su versión. Si una fuente cambió de URL o versión, usa la
+    más reciente oficial y anótalo.
+  - Nunca escribas cifras "de memoria". Toda cifra en la interfaz sale
+    de /public/data y tiene su cita.
+  - Si un requisito entra en conflicto con la veracidad de los datos,
+    gana la veracidad.
+  - Entrega: código fuente, pipeline, JSON generados, README de
+    instalación y despliegue, y la página de Metodología.
+
+=====================================================================
+FIN DEL PROMPT MADRE
+=====================================================================
